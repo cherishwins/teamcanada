@@ -569,6 +569,18 @@ on a page built days earlier. What holds it now:
 - Develop on a branch → draft PR → merge to `main`. The one exception is
   `record[bot]`, which commits a new snapshot straight to `main` after the
   build passes — see "The record".
+- **A green merge is not a deploy; check for the Vercel status on the merge
+  commit.** From 2 December 2026 Vercel's Git integration silently stopped
+  building this repo: no preview, no failed build, no status on any commit,
+  while CI went green and production kept serving the 26 November build. It
+  surfaced on 21 December only because a post-merge check curled the live
+  page for the new figure and found the old one. The project sits under the
+  owner's personal Vercel account (`jpandajames/teamcanada`), which a
+  session's Vercel connector cannot see, so the GitHub side is the check:
+  `gh api repos/cherishwins/teamcanada/commits/<sha>/statuses` must carry a
+  `Vercel` context, and its absence a few minutes after a push means the
+  integration is down, not slow. Reconnecting does not build anything; it
+  takes a push or a manual redeploy.
 - **A push made with `GITHUB_TOKEN` triggers no workflow.** GitHub forbids
   workflows chaining off their own token, so when `record.yml` pushes to
   `main`, `verify.yml`'s `push` trigger never fires and the sweep would never
