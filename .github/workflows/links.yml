@@ -56,7 +56,7 @@ jobs:
       # Playwright stays out of package.json (see verify.yml); one install.
       - name: Install Playwright
         run: |
-          npm i --no-save playwright@1.63.0
+          npm i --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - name: Check the CSP on production
         run: node tools/check-csp-live.cjs https://northerntemper.ca

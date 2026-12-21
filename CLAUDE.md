@@ -264,15 +264,27 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   --audit-level=high` in `verify.yml` failed with no upstream release to take.
   `node-pre-gyp` only unpacks prebuilt binaries, which this build never does;
   the build was run with the override and bundles the function as before.
-  Drop it the day `node-pre-gyp` allows `tar` 8. html-validate is pinned to
+  Drop it the day `node-pre-gyp` allows `tar` 8. html-validate was pinned to
   11.16.0 in CI; 11.30.0 added `presentation-role-style`, which failed every
   page on the decorative marks' `role="presentation"`, and then
   `aria-allowed-attr` on `role="none"` beside `aria-hidden`. A decorative mark
   now carries `aria-hidden="true"` and no role at all, which is all it ever
-  needed; both versions pass, so the pin can move.
+  needed, and CI runs 11.30.0 since 21 December 2026.
+  **Five moderate `npm audit` advisories are left on purpose** (December 2026):
+  `css-what` under `svgo` under Astro. Astro imports `svgo` only when an SVG
+  optimizer is configured, and this site configures none, so the code never
+  runs; the fixed `css-what` is a major that `svgo` 4 does not accept, so an
+  override would trade an unreachable advisory for a real break. Take the fix
+  when `svgo` takes `css-what` 8.
 - `.nvmrc` and `engines` in `package.json` — **the Node version, written
   once.** CI reads `.nvmrc`; Vercel reads `engines` for the build and the
-  functions. It was declared nowhere, and three machines each chose.
+  functions. It was declared nowhere, and three machines each chose. It is
+  **26** since 21 December 2026, the current LTS and Vercel's default. It was
+  22 for three months only because 22 was what the sandbox ran the day it was
+  pinned; 22's support ends 30 April 2027. `@astrojs/vercel` 12 is what puts
+  the functions on `nodejs26.x` (11 fell back to 24), so the two move
+  together. When the next LTS lands (Node 28, October 2028), move both again
+  rather than wait for an end-of-life date.
 - `legacy/` — the previous primestrength.ca static site. **Not deployed.**
   Content still to migrate: `legacy/read/*.html` (5 long-form pieces),
   `legacy/fr/index.html`, `legacy/join.html`.

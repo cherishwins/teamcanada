@@ -82,7 +82,7 @@ jobs:
       - name: Validate and sweep the new build
         if: steps.diff.outputs.changed == 'true'
         run: |
-          npm i --no-save playwright@1.63.0 html-validate@11.16.0
+          npm i --no-save playwright@1.66.1 html-validate@11.30.0
           npx playwright install --with-deps chromium
           npx html-validate '.vercel/output/static/**/*.html'
           node tools/verify.cjs
