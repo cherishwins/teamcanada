@@ -18,7 +18,7 @@ import snapshot from '../data/record/45-1.json';
 
 export interface Member { id: string; name: string; party: string | null; riding: string | null; province: string | null }
 export interface Membership { m: number; party: string | null; from: string; to: string | null }
-export interface Vote { n: number; date: string; desc: string; bill: string | null; result: string; yea: number; nay: number; paired: number; ballots: string }
+export interface Vote { n: number; date: string; desc: string; bill: string | null; result: string; yea: number; nay: number; paired: number; ballots: string; pairedVoted?: number }
 export interface Snapshot { session: string; parliament: number; sessionNumber: number; fetched: string; source: string; members: Member[]; memberships: Membership[]; votes: Vote[] }
 
 export const RECORD = snapshot as Snapshot;

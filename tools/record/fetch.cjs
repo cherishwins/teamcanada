@@ -40,7 +40,9 @@
  *
  *   members[i]      { id, name, party, riding, province }   party/riding = latest
  *   memberships[]   { m, party, from, to }                  m = index into members
- *   votes[]         { n, date, desc, bill, result, yea, nay, paired, ballots }
+ *   votes[]         { n, date, desc, bill, result, yea, nay, paired, ballots, pairedVoted? }
+ *   votes[].pairedVoted  paired members who also cast a Yea or Nay, which the
+ *                   House counts in both columns (absent when none)
  *   votes[].ballots one character per member index:
  *                   Y yea · N nay · P paired · A recorded as "didn't vote" ·
  *                   - no ballot on record (not a member that day)
@@ -193,8 +195,24 @@ function save(snap) {
           }
         }
       }
-      snap.votes.push({ n: v.number, date: v.date, desc: v.description.en, bill: v.bill_url ? v.bill_url.replace(/^\/bills\/[^/]+\//, '').replace(/\/$/, '') : null, result: v.result, yea: v.yea_total, nay: v.nay_total, paired: v.paired_total, ballots: b.join('') });
+      const row = { n: v.number, date: v.date, desc: v.description.en, bill: v.bill_url ? v.bill_url.replace(/^\/bills\/[^/]+\//, '').replace(/\/$/, '') : null, result: v.result, yea: v.yea_total, nay: v.nay_total, paired: v.paired_total, ballots: b.join('') };
+      // A paired member who still voted. The House lists such a member twice,
+      // once in the Yea or Nay column and once among the paired, and counts
+      // both, so its paired total runs one ahead of the paired ballots.
+      // OpenParliament carries the Yea or Nay. Ten divisions from October to
+      // December 2026 did this (Aboultaif in 246-250, Sarai in 241-242,
+      // Dabrusin, Belanger, Lauzon), each confirmed in the House's own XML at
+      // ourcommons.ca/members/en/votes/45/1/N/xml. Recorded only when Yea and
+      // Nay already match their totals, so a dropped vote cannot hide here.
+      const tally = { Y: 0, N: 0, P: 0 };
+      for (const ch of row.ballots) if (ch in tally) tally[ch]++;
+      if (tally.Y === row.yea && tally.N === row.nay && tally.P < row.paired) row.pairedVoted = row.paired - tally.P;
+      snap.votes.push(row);
     }
+    // OpenParliament lists divisions newest first; the snapshot and the
+    // validator number them oldest first. Unsorted, every run with two or more
+    // new divisions failed validation (26 Nov to 19 Dec 2026, 76 divisions).
+    snap.votes.sort((a, b) => a.n - b.n);
     // 2. Names for anyone new.
     for (const m of snap.members) if (m.name === m.id) { const p = await get(`/politicians/${m.id}/`); if (p) m.name = p.name; }
     // 3. Party and riding for anyone who has left the House. OpenParliament's

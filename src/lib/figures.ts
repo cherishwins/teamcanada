@@ -53,9 +53,13 @@ export interface StaticFigure {
  * The federal accumulated deficit, and the reason this file exists.
  *
  * Verified against the primary source rather than carried forward: the Annual
- * Financial Report for 2024-25 (Department of Finance, published 7 November
- * 2025) states "the accumulated deficit … or federal debt, stood at $1,266.5
- * billion at March 31, 2025". The site rounds to $1,266B and says March 2025.
+ * Financial Report for 2025-26 (Department of Finance, published 6 November
+ * 2026) states "the federal debt stood at $1,306.1 billion at March 31, 2026,
+ * up $39.6 billion from March 31, 2025" (the year's $39.3 billion deficit and
+ * $0.3 billion of remeasurement losses). The site rounds to $1,306B and says
+ * March 2026. The prior year was not restated: it is still $1,266.5 billion,
+ * which is what the site printed until 21 December 2026.
+ * https://www.canada.ca/en/department-finance/services/publications/annual-financial-report/2026.html
  *
  * DO NOT swap this for StatCan table 10-10-0002. That series is "central
  * government debt", which is a DIFFERENT definition, and substituting it would
@@ -67,17 +71,17 @@ export interface StaticFigure {
  * is tabled as a document. That is exactly why it needs `reviewBy`.
  */
 export const FEDERAL_DEBT: StaticFigure = {
-  value: 1266,
-  display: '$1,266B',
+  value: 1306,
+  display: '$1,306B',
   source: 'Public Accounts of Canada',
-  period: 'March 2025',
-  // Public Accounts 2025 (for FY2024-25) was tabled in November 2025. The next
-  // edition covers FY2025-26 and lands on the same autumn cycle. The Fiscal
+  period: 'March 2026',
+  // The AFR for FY2025-26 was published 6 November 2026, ahead of Public
+  // Accounts 2026. The next edition covers FY2026-27 on the same autumn cycle. The Fiscal
   // Monitor's running year-end number is NOT a substitute — Finance states it
   // is before end-of-year adjustments and is superseded by Public Accounts.
-  reviewBy: '2026-12-15',
+  reviewBy: '2027-12-15',
   reviewNote:
-    'Public Accounts of Canada for FY2025-26 should be tabled by now. Take the accumulated deficit at 31 March 2026 from the Annual Financial Report, update value/display/period here, and move reviewBy on a year. Do not use the Fiscal Monitor year-end figure: Finance labels it pre-adjustment.',
+    'The Annual Financial Report for FY2026-27 should be out by now (the 2025-26 edition was published 6 November 2026). Take the accumulated deficit at 31 March 2027 from the Annual Financial Report, update value/display/period here, and move reviewBy on a year. Do not use the Fiscal Monitor year-end figure: Finance labels it pre-adjustment.',
 };
 
 /**
@@ -149,62 +153,89 @@ export const C5_RETAINED_GDP: StaticFigure = {
 
 /**
  * The oil sands tailings figures Paper No. 02 (/read/the-waiting-discount)
- * runs on. Three numbers from two annual documents, neither with an endpoint.
+ * runs on. Four numbers from two annual publishers, neither with an endpoint.
  *
  * FLUID_TAILINGS is the regional inventory of fluid tailings, new and legacy,
  * from the Alberta Energy Regulator's "State of Fluid Tailings Management for
- * Mineable Oil Sands, 2024" (cover-dated 30 October 2025), section 7: "Total
- * fluid tailings volumes increased from 1075 million cubic metres (Mm³) in
- * 2014 to 1505 Mm³ in 2024." The same section gives the year's net addition
- * (43.8 Mm³) and section 7.2 the water held in the ponds (380.7 Mm³); those
- * print in the paper from the report, footnoted, and are not repeated here
- * because nothing else on the site prints them. The report's own Appendix 3
- * sums to about 55 Mm³ more and is footnoted as possibly including
- * ready-to-reclaim volumes; cite the headline as the report states it.
+ * Mineable Oil Sands, 2025" (dated 30 October 2026), section 7, page 9:
+ * "Total fluid tailings volumes increased from 1075 million cubic metres
+ * (Mm³) in 2014 to 1588 Mm³ in 2025." The same page gives the year's net
+ * addition (83.9 Mm³, from 41.9 in 2024), which the paper prints, footnoted.
+ * The paper first ran on the 2024 edition (1505 Mm³). The report's text and
+ * its own Appendix 3 disagree: the appendix's industry total is 1589.9 for
+ * 2025 and 1559.7 for 2024, almost all of the 2024 gap at Mildred Lake (54.3
+ * Mm³), and both editions carry it. Cite the text, as the report states it.
+ * Its ponded-water figure for 2025 is given three ways (364.8 in section 7.2,
+ * 380.7 elsewhere in the text, 375.7 in Appendix 5), so the paper keeps the
+ * 2024 edition's 380.7 with its year and says so.
  *
  * TAILINGS_SECURITY and TAILINGS_LIABILITY are the Mine Financial Security
- * Program's oil sands mine figures as of September 2025: $1.8 billion held
- * against $51.9 billion of operator-estimated closure liability. The pair
- * quoted most often, $2.6 billion against $52.7 billion, INCLUDES the coal
- * mines; the Auditor General of Alberta's December 2025 audit of the program
- * and the ABlawg analysis of the AER's 2025 data both give the oil-sands-only
- * split. Do not mix the two bases: that is the two-vintages error again.
+ * Program's pair as the AER publishes it, "MFSP liability and security",
+ * reported by 30 June 2026 and dated 29 September 2026: $4.70 billion held
+ * against $55.7 billion of operator-estimated closure liability, OIL SANDS
+ * AND COAL MINES TOGETHER. Until December 2026 this file carried the oil
+ * sands mines alone, $1.8 billion against $51.9 billion (September 2025),
+ * because the Auditor General of Alberta's December 2025 audit published the
+ * split. It said in the same footnote that the split "is currently not
+ * publicly available", and nobody has published it for 2026. The oil sands
+ * security alone is published (TAILINGS_SECURITY_OIL_SANDS); the oil sands
+ * liability alone is not. Dividing one by the coal-inclusive liability, or by
+ * last year's $51.9 billion, would be the two-vintages error that retired
+ * "eleven times". So the ratio runs on the AER's own like-for-like pair, and
+ * every page that prints it says the coal mines are in it (about 1.5% of the
+ * liability in 2025, the last year anyone split it).
  *
  * Both publishers run on a yearly cycle (the AER's tailings report each
  * autumn, the MFSP figures each September), which is exactly the case
  * `reviewBy` exists for.
  */
 export const FLUID_TAILINGS: StaticFigure = {
-  value: 1505,
-  display: '1,505 million m³',
+  value: 1588,
+  display: '1,588 million m³',
   source: 'Alberta Energy Regulator',
-  period: '2024',
-  reviewBy: '2026-12-15',
+  period: '2025',
+  reviewBy: '2027-12-15',
   reviewNote:
-    'The AER\'s State of Fluid Tailings Management report for 2025 should be out by now (the 2024 edition was published 30 October 2025). Take the regional total from its section on fluid tailings volumes, update value/display/period, re-read the paper\'s section 7 figures (the year\'s net addition and the ponded water) and its Figure 1 series, and move reviewBy on a year.',
+    'The AER\'s State of Fluid Tailings Management report for 2026 should be out by now (the 2025 edition was dated 30 October 2026, at aer.ca under tailings management reports). Take the regional total from section 7 TEXT, not Appendix 3, update value/display/period, re-read the paper\'s figures that come from the same page (the year\'s net addition, Figure 1, the "every year but one" line) and the water sentence, and move reviewBy on a year.',
 };
 
 export const TAILINGS_SECURITY: StaticFigure = {
-  value: 1.8,
-  display: '$1.8B',
+  value: 4.7,
+  display: '$4.7B',
   source: 'Alberta Energy Regulator, MFSP',
-  period: 'September 2025',
-  reviewBy: '2026-12-15',
+  period: 'September 2026',
+  reviewBy: '2027-11-15',
   reviewNote:
-    'The MFSP security and liability figures for September 2026 should be published by now. Take the OIL SANDS MINE figures (not the combined oil sands and coal total) for security held and estimated liability, update TAILINGS_SECURITY and TAILINGS_LIABILITY together, and move both reviewBy dates on a year.',
+    'The MFSP "Security and Liability" sheet and the "Annual MFSP Submissions" for the 2026 reporting year should be posted by now (the 2026 ones were dated 29 September 2026, static.aer.ca/prd/documents/liability/). Update TAILINGS_SECURITY and TAILINGS_LIABILITY together from the same sheet (oil sands and coal), TAILINGS_SECURITY_OIL_SANDS from the submissions, and move all three reviewBy dates on a year. If anyone has published the oil sands liability alone for the same year, switch the pair to oil sands only and say so on the paper.',
 };
 
 export const TAILINGS_LIABILITY: StaticFigure = {
-  value: 51.9,
-  display: '$51.9B',
+  value: 55.7,
+  display: '$55.7B',
   source: 'Alberta Energy Regulator, MFSP',
-  period: 'September 2025',
-  reviewBy: '2026-12-15',
+  period: 'September 2026',
+  reviewBy: '2027-11-15',
   reviewNote:
-    'Update with TAILINGS_SECURITY, from the same MFSP publication, oil sands mines only.',
+    'Update with TAILINGS_SECURITY, from the same MFSP sheet, oil sands and coal together.',
 };
 
-/** The share of the oil sands closure liability that is secured. Computed, never typed. */
+/**
+ * The oil sands mines' own security, "As of September 29, 2026 … amounted to
+ * $3 881 871 326 compared with $1 781 479 351 for September 2025" (AER,
+ * Annual MFSP Submissions, 2026). Syncrude's second operating-life deposit
+ * ($1.58 billion) and Fort Hills' first deposits ($517 million) are most of
+ * the rise. Printed beside the pair, never divided by it.
+ */
+export const TAILINGS_SECURITY_OIL_SANDS: StaticFigure = {
+  value: 3.88,
+  display: '$3.9B',
+  source: 'Alberta Energy Regulator, MFSP',
+  period: 'September 2026',
+  reviewBy: '2027-11-15',
+  reviewNote: 'Update with TAILINGS_SECURITY, from the Annual MFSP Submissions, oil sands mines section.',
+};
+
+/** The share of the mine closure liability that is secured. Computed, never typed. */
 export const TAILINGS_SECURED_PCT = (TAILINGS_SECURITY.value / TAILINGS_LIABILITY.value) * 100;
 
 /**
@@ -375,10 +406,12 @@ export const FIXED_FIGURES: readonly (StaticFigure & { figure: string; note?: st
     display: `${C5_RETAINED_GDP.display} per Canadian` },
   { figure: 'Oil sands fluid tailings, new and legacy', ...FLUID_TAILINGS,
     note: 'The regional inventory across every mine. The paper on it prints the year’s addition and the ponded water from the same report.' },
-  { figure: 'Oil sands mine closure security held', ...TAILINGS_SECURITY,
-    note: 'Oil sands mines only; the figure usually quoted includes the coal mines.' },
-  { figure: 'Oil sands mine closure liability, operator-estimated', ...TAILINGS_LIABILITY,
-    note: 'Oil sands mines only. The security above covers about ' + TAILINGS_SECURED_PCT.toFixed(1) + '% of it.' },
+  { figure: 'Mine closure security held, oil sands and coal mines', ...TAILINGS_SECURITY,
+    note: 'The pair as the regulator publishes it. The coal mines were about 1.5% of the liability in 2025, the last year anyone split it.' },
+  { figure: 'Mine closure liability, operator-estimated, oil sands and coal mines', ...TAILINGS_LIABILITY,
+    note: 'The security above covers about ' + TAILINGS_SECURED_PCT.toFixed(1) + '% of it. The oil sands share of the liability has not been published for 2026.' },
+  { figure: 'Mine closure security held, oil sands mines alone', ...TAILINGS_SECURITY_OIL_SANDS,
+    note: 'Up from $1.8B a year earlier. Never divided by the liability above, which includes coal.' },
   { figure: 'Leaf nitrogen a plant takes back before the leaf falls', ...N_RESORPTION,
     note: 'Global mean across six plant types, 86 studies, about 1,000 data points. Not a maple-specific figure, and the read that cites it says “a plant”, not “a maple”.' },
 

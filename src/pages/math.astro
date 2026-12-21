@@ -7,6 +7,8 @@ import Stat from '../components/Stat.astro';
 import {
   FEDERAL_DEBT, C5_RETAINED_GDP, BUILD_STATE_LOW_B, BUILD_STATE_HIGH_B, NATO_PCT, NATO_DIRECT_PCT,
 } from '../lib/figures';
+import { getProvinces } from '../lib/sources';
+import { bill, big } from '../lib/calculator';
 
 /** 0.035 → "3.5%", as /calculator prints its rates. */
 const pct = (x: number) => `${Number((x * 100).toFixed(1))}%`;
@@ -16,6 +18,23 @@ const description =
   'apart. Both separation scenarios costed against official figures.';
 
 const C5 = C5_RETAINED_GDP.display;
+
+/*
+ * The two debt shares are /calculator's arithmetic, not typed. The dossier
+ * printed $155B and ~$278B, a population share of the $1,266B accumulated
+ * deficit at March 2025; when the figure moved to March 2026 the typed pair
+ * would have sat beside a calculator printing different numbers for the same
+ * thing. Same function, same StatCan release, same answer on both pages.
+ */
+const { provinces, canadaPopulation } = await getProvinces();
+const basis = { canadaPopulation, buildBasePop: provinces.find((p) => p.code === 'AB')!.population };
+const debtShare = (code: string) => {
+  const p = provinces.find((x) => x.code === code)!;
+  return bill(p.population, p.gdp, basis).debtLow;
+};
+const DEBT_AB = big(debtShare('AB'));
+const DEBT_QC = big(debtShare('QC'));
+const spaced = (s: string) => `~${s.replace(/B$/, ' B')}`;
 
 /*
  * The dossier below is Dossier No. 01 as its author laid it out: a cover, nine
@@ -34,7 +53,7 @@ const C5 = C5_RETAINED_GDP.display;
 const compare: { k: string; ab: string; qc: string; hl?: boolean }[] = [
   { k: 'Population', ab: '5.0 M', qc: '9.1 M' },
   { k: 'GDP', ab: '~$500 B', qc: '~$580 B' },
-  { k: 'Debt share (mid)', ab: '~$155 B', qc: '~$278 B', hl: true },
+  { k: 'Debt share (mid)', ab: spaced(DEBT_AB), qc: spaced(DEBT_QC), hl: true },
   // From figures.ts, which /calculator and /sources read: typed here it was
   // "$98–107 B" beside the same figure spelled "$98–107B" there.
   { k: 'Build-state cost', ab: `$${BUILD_STATE_LOW_B}–${BUILD_STATE_HIGH_B} B`, qc: '~$60–80 B' },
@@ -77,7 +96,7 @@ const receipts: [string, string][] = [
           <p class="nt-lede rv">The math of staying together — and the trap of being broken apart.</p>
           <div class="grid">
             <Stat value={C5} label={"Per Canadian, annual GDP gain from one statute already passed"} />
-            <Stat value={"$155B"} label={"Federal debt an independent Alberta inherits day one"} />
+            <Stat value={DEBT_AB} label={"Federal debt an independent Alberta inherits day one"} />
             <Stat value={"37 GW"} label={"Hydro-Québec capacity the U.S. AI buildout cannot match"} />
           </div>
           <p class="byline rv"><strong>Jesse James</strong><br />Victoria, British Columbia · May MMXXVI<br /><strong>fitforgov.com</strong></p>

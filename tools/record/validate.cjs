@@ -9,7 +9,10 @@
  * and 20 saved with nine ballots, exit 0, committed. These are the invariants
  * every one of the 174 divisions on record already satisfies:
  *
- *   - Yea, Nay and Paired ballots count to the division's own totals;
+ *   - Yea and Nay ballots count exactly to the division's own totals, and
+ *     Paired ballots do too once `pairedVoted` is added: the members the
+ *     House lists as paired who also cast a Yea or Nay, whom it counts in
+ *     both columns (see fetch.cjs; ten divisions in late 2026);
  *   - every division has one ballot slot per member;
  *   - every ballot a member CAST (Yea, Nay, Paired) falls inside a
  *     membership, so the party it is scored against is known. Not "didn't
@@ -43,8 +46,10 @@ function validate(snap) {
     if (v.ballots.length !== members) problems.push(`division ${v.n}: ${v.ballots.length} ballot slots for ${members} members`);
     const c = { Y: 0, N: 0, P: 0 };
     for (const ch of v.ballots) if (ch in c) c[ch]++;
-    if (c.Y !== v.yea || c.N !== v.nay || c.P !== v.paired) {
-      problems.push(`division ${v.n}: ballots count ${c.Y}–${c.N}, ${c.P} paired, against totals of ${v.yea}–${v.nay}, ${v.paired} paired`);
+    const pv = v.pairedVoted ?? 0;
+    if (!Number.isInteger(pv) || pv < 0 || ('pairedVoted' in v && pv === 0)) problems.push(`division ${v.n}: pairedVoted must be a positive whole number when present, not ${v.pairedVoted}`);
+    if (c.Y !== v.yea || c.N !== v.nay || c.P + pv !== v.paired) {
+      problems.push(`division ${v.n}: ballots count ${c.Y}–${c.N}, ${c.P} paired${pv ? ` (+${pv} paired who also voted)` : ''}, against totals of ${v.yea}–${v.nay}, ${v.paired} paired`);
     }
     for (let i = 0; i < v.ballots.length; i++) {
       if (!'YNP'.includes(v.ballots[i])) continue;
