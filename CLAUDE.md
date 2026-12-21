@@ -257,6 +257,19 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   Every action sat on a major whose Node runtime GitHub had retired, and the
   adapter trailed a release that fixed a bug `vercel.json` works around, with
   nothing proposing either upgrade.
+  **`overrides` in `package.json` pins `tar` to 8.x** (21 December 2026).
+  Its one user here is `@mapbox/node-pre-gyp`; the Vercel adapter reaches it through
+  `@vercel/nft`, `node-pre-gyp` still asks for `tar ^7`, and every fix for a
+  run of high-severity `tar` advisories is in 8, so `npm audit
+  --audit-level=high` in `verify.yml` failed with no upstream release to take.
+  `node-pre-gyp` only unpacks prebuilt binaries, which this build never does;
+  the build was run with the override and bundles the function as before.
+  Drop it the day `node-pre-gyp` allows `tar` 8. html-validate is pinned to
+  11.16.0 in CI; 11.30.0 added `presentation-role-style`, which failed every
+  page on the decorative marks' `role="presentation"`, and then
+  `aria-allowed-attr` on `role="none"` beside `aria-hidden`. A decorative mark
+  now carries `aria-hidden="true"` and no role at all, which is all it ever
+  needed; both versions pass, so the pin can move.
 - `.nvmrc` and `engines` in `package.json` — **the Node version, written
   once.** CI reads `.nvmrc`; Vercel reads `engines` for the build and the
   functions. It was declared nowhere, and three machines each chose.
@@ -659,9 +672,13 @@ on a page built days earlier. What holds it now:
   next edition — 563 lakes is not waiting on a release, and noise there teaches
   people to ignore the real ones.
   **The figure itself was verified against the primary source, not carried
-  forward:** the Annual Financial Report for 2024-25 (Finance Canada, published
-  7 November 2025) states the accumulated deficit "stood at $1,266.5 billion at
-  March 31, 2025". **Never substitute StatCan `10-10-0002`** — that series is
+  forward:** the Annual Financial Report for 2025-26 (Finance Canada, published
+  6 November 2026) states "the federal debt stood at $1,306.1 billion at March
+  31, 2026" (it was $1,266.5 billion a year earlier, not restated). **When it
+  moves, the separation bill moves with it:** `/calculator` and the two debt
+  shares on `/math` (which used to be typed "$155B" and "~$278B" and now call
+  the calculator's `bill()`) both follow, and the calculator card needs a
+  redraw. **Never substitute StatCan `10-10-0002`** — that series is
   *central government debt*, a different definition, and swapping it in would
   repeat the two-vintages error that retired "eleven times". The Fiscal
   Monitor's running year-end number is not a substitute either; Finance labels
@@ -936,7 +953,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
 /read + 14 long-form pieces  5 migrated from the old site (9,162 words)
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
-                             + The Waiting Discount, Paper No. 02 (4,381)
+                             + The Waiting Discount, Paper No. 02 (4,966)
                              + Common Barrel, Paper No. 03 (2,675)
                              + Under the Shield, Paper No. 04 (3,804)
                              + The Protein Leaves as Water, Paper No. 05 (4,838)
@@ -1110,16 +1127,16 @@ red-rule pull line; its cost and fund bars are a facts list and a BarTable
 (which gained a `billions` unit). The upload's progress bar, Google Fonts
 link and script were not carried over.
 
-**Paper No. 02 was updated on 21 December 2026**, when its three figures
-passed their review date and blocked every deploy, as designed: the 2025
-tailings report and the MFSP figures of September 2026. The security pair
-moved to the regulator's combined oil sands and coal basis ($4.7B against
-$55.7B), because the oil-sands-only liability is no longer published; the
-page says so and keeps the 2025 split as history. The first edition's "the
-trigger has never fired" became false in 2026 (Fort Hills, asset safety
-factor 2.86) and the page now says so, in a dated note. Review dates come in
-pairs with the next edition; when one passes, read the new edition, not
-just the number, because the claims around it may have moved too.
+**Two sessions did the 21 December 2026 repair at the same time.** PR #75
+(on `claude/air-density-altitude-jxahf0`) and PR #76 each re-read the four
+expired figures and corrected Paper No. 02, and reached the same numbers
+independently; #76 came second, merged `main` in, and kept the stricter wording (see the
+Paper No. 02 paragraph below), plus #75's Fort Hills detail. Before starting
+repair work, `git fetch` and read open PRs and the last day of `main`; a
+second Claude session may already be on it. #75's lesson stands: review
+dates come in pairs with the next edition, and when one passes, read the new
+edition, not just the number, because the claims around it may have moved
+too.
 
 **`/read/the-waiting-discount` is Northern Temper Paper No. 02** (14 October
 2026): the oil sands tailings ponds as three problems in one coat (the clay,
@@ -1132,11 +1149,23 @@ noun is **the waiting discount**: the discount rate, not the chemistry, is
 what makes a pond cheaper to keep than to clean. Unlike No. 01 it was DRAFTED
 HERE, from two days of directed research, and offered to the owner to sign:
 its opinions say "our view" and its byline says so; change both if the owner
-takes the first person. Its three cycling figures (`FLUID_TAILINGS`,
-`TAILINGS_SECURITY`, `TAILINGS_LIABILITY`) live in `src/lib/figures.ts` with
-`reviewBy` dates, render on the page, on `/sources` and on its share card
-(whose 3.5% is computed from the pair), and the AER's next tailings report
-and the next MFSP figures will fail the build until they are re-read. Two
+takes the first person. Its cycling figures (`FLUID_TAILINGS`,
+`TAILINGS_SECURITY`, `TAILINGS_LIABILITY`, `TAILINGS_SECURITY_OIL_SANDS`) live
+in `src/lib/figures.ts` with `reviewBy` dates, render on the page, on
+`/sources` and on its share card (whose percentage is computed from the pair),
+and the AER's next tailings report and the next MFSP figures will fail the
+build until they are re-read. **It was corrected in public on 21 December
+2026**, in a box at its head: it had said the MFSP's asset safety factor
+trigger "has never fired since 2011", and the AER's filings of 29 September
+2026, two weeks before publication, show Fort Hills paying under it. The
+research read the Auditor General (December 2025) and did not look for the
+September 2026 MFSP posting. **Before publishing a paper on a program with a
+yearly filing, check whether this year's filing is already out.** The same
+pass moved the security pair from oil sands only ($1.8B / $51.9B, 3.5%) to the
+AER's own oil-sands-and-coal pair ($4.7B / $55.7B, 8.4%), because the oil
+sands liability alone is not published for 2026 and dividing across years or
+bases is the two-vintages error; every place that prints it says coal is in
+it. Two
 corrections the research forced before it was written are in the page's
 frontmatter comment. The share cards were redrawn on a different Chromium
 than the ones committed, which re-hashes every card byte-for-byte with no
@@ -1459,7 +1488,17 @@ fetched. Starting the next session is the owner's decision (what `/record`
 shows when a session has three divisions), so the bot stops and asks.
 **Nothing is written unless the snapshot validates**: Yea/Nay/Paired count to
 each division's totals, one ballot slot per member, every cast ballot inside a
-membership, divisions 1..N with no gap. A known division is never refetched,
+membership, divisions 1..N with no gap. **Paired has one sanctioned
+exception, `pairedVoted`:** a member the House lists as paired who votes
+anyway appears in its XML twice (Yea or Nay, and paired) and is counted in
+both totals, while OpenParliament carries only the vote. Ten divisions in
+October to December 2026 did it, each checked against the House XML. The
+fetcher records the difference only when Yea and Nay already match exactly.
+**The bot failed silently-to-the-site for 24 days (26 Nov to 19 Dec 2026)**:
+OpenParliament lists divisions newest first, the fetcher appended them in
+that order and validated before sorting, so any run with two or more new
+divisions failed. It sorts before validating now. A red `record` run is a
+stale `/record`; nothing on the page says so, so read the Actions tab. A known division is never refetched,
 so a half-fetched one used to be permanent. OpenParliament lists Bill Blair as
 "didn't vote" in seven divisions after his membership ended on 2 February
 2026; a non-vote is never scored against a party, so that is left as recorded.
@@ -1477,13 +1516,15 @@ reads `compute()` at generation time and prints "99.9% · party-line, 174
 divisions to 23 Sept 2026". The snapshot moves daily and a PNG cannot, so the
 date is what keeps the card true; rerun the generator when it should catch up.
 
-**What the count says (45-1, 174 divisions, 29 May 2025 → 23 Sept 2026):**
-party-line 99.9%; 307 of 344 rated members never broke; most dissent
-Erskine-Smith, 6 of 164. Conservatives agree with Liberals on 26.4% of
-divisions and with the Bloc on 51.7%; Bloc–NDP 71.1%. **159 of 174 divisions
-had zero dissent in every party; none saw any party split 10% or more.**
-128 of 174 were genuinely contested (≥ 20% on the losing side); one 164–164
-tie (26 Mar 2026). Bill C-5 third reading 306–31. The consequence for design:
+**What the count says (45-1, 250 divisions, 29 May 2025 → 8 Dec 2026):**
+party-line 99.9%; 272 of 347 rated members never broke; most dissent
+Erskine-Smith, 6 of 164. Conservatives agree with Liberals on 25.2% of
+divisions and with the Bloc on 57.6%; Bloc–NDP 75.8%. **231 of 250 divisions
+had zero dissent in every party; one saw a party split 10% or more.**
+187 of 250 were genuinely contested (≥ 20% on the losing side); one 164–164
+tie (26 Mar 2026). (At 174 divisions, to 23 Sept 2026: 307 of 344 never
+broke, Con–Lib 26.4%, no 10% split. `node tools/record/analyse.cjs` prints
+the current numbers; these are a dated reading, not a source.) Bill C-5 third reading 306–31. The consequence for design:
 within a party there is nothing to plot, so v1 compares parties and shows the
 member ledger as the receipt. **A "graph of members" would be five dots.**
 

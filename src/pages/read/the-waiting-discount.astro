@@ -3,7 +3,7 @@ import Read from '../../layouts/Read.astro';
 import Share from '../../components/Share.astro';
 import BarTable from '../../components/BarTable.astro';
 import BearDual from '../../components/marks/BearDual.astro';
-import { FLUID_TAILINGS, TAILINGS_SECURITY, TAILINGS_LIABILITY, TAILINGS_SECURED_PCT } from '../../lib/figures';
+import { FLUID_TAILINGS, TAILINGS_SECURITY, TAILINGS_LIABILITY, TAILINGS_SECURITY_OIL_SANDS, TAILINGS_SECURED_PCT } from '../../lib/figures';
 
 /**
  * Northern Temper Paper No. 02, 14 October 2026.
@@ -22,17 +22,6 @@ import { FLUID_TAILINGS, TAILINGS_SECURITY, TAILINGS_LIABILITY, TAILINGS_SECURED
  * research in the open. Change either before it ships if the owner signs it
  * in the first person.
  *
- * UPDATED 21 December 2026, when the figures' review date had passed, from
- * the regulator's 2025 tailings report (30 October 2026) and its MFSP
- * figures of 29 September 2026. Three changes of fact, each also stated on
- * the page: the inventory (1,588 Mm3, the year's growth 83.9, ponded water
- * 364.8); the security pair, now on the regulator's combined oil sands and
- * coal basis because the oil-sands-only liability is no longer published
- * ($4.7B against $55.7B, with the oil sands security of $3.9B and the 2025
- * split given); and the trigger, which the first edition said had never
- * fired and which fired in 2026, at Fort Hills (asset safety factor 2.86,
- * security $39M to $556M). The argument and the view are unchanged.
- *
  * Two corrections the research forced on the draft before it was written,
  * kept here so a reader of the earlier notes can see why the paper differs:
  *   - the security and liability pair quoted almost everywhere, $2.6 billion
@@ -42,8 +31,31 @@ import { FLUID_TAILINGS, TAILINGS_SECURITY, TAILINGS_LIABILITY, TAILINGS_SECURED
  *   - CNRL Horizon's carbon dioxide tailings are a throughput success and an
  *     inventory failure: the regulator accepted 11.5 of the 84.7 million m³
  *     claimed as ready to reclaim, and the site's own inventory rose.
+ *
+ * CORRECTED AND UPDATED, 21 December 2026, and said so on the page:
+ *   - an error at publication: the paper said the asset safety factor trigger
+ *     "has never fired since 2011" and that every mine but Syncrude had paid
+ *     "its 2011 base deposit and nothing since". The AER's MFSP filings of
+ *     29 September 2026, two weeks before the paper, show Fort Hills paying
+ *     $517 million, most of it under that trigger, and the first outstanding
+ *     reclamation deposit ever required of an oil sands mine (ABlawg, 23
+ *     October 2026). Rewritten in part three and the In brief box;
+ *   - the security pair moved from the oil sands mines alone in September
+ *     2025 ($1.8B / $51.9B, 3.5%, from the Auditor General) to the AER's own
+ *     pair for September 2026, which includes the coal mines, because the
+ *     oil sands liability alone is not published for 2026 (see figures.ts);
+ *     the oil sands security alone ($3.9B) is printed beside it;
+ *   - the tailings inventory moved to the AER's 2025 report: 1,588 million
+ *     m³, +83.9 in 2025 (the 2025 report revises 2024's addition from 43.8 to
+ *     41.9), growth in every year 2015 to 2025 but 2021. The ponded water
+ *     stays at the 2024 edition's 380.7 with its year, because the 2025
+ *     report gives three different figures for 2025.
+ * Notes 27 to 30 were added for these; notes 4, 7 and 8 stay as the
+ * sources of the sentences that still rest on them.
  */
 const secured = TAILINGS_SECURED_PCT.toFixed(1);
+/** Dollars of closure liability per cubic metre of fluid tailings, from the two figures it prints beside. */
+const perM3 = Math.round((TAILINGS_LIABILITY.value * 1000) / FLUID_TAILINGS.value);
 ---
 <Read
   slug="the-waiting-discount"
@@ -53,13 +65,19 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
       <section class="brief" aria-labelledby="in-brief">
         <h2 id="in-brief">In brief</h2>
         <ul>
-          <li>The oil sands hold {FLUID_TAILINGS.display} of fluid tailings, and the inventory grew by 83.9 million cubic metres in 2025, the most since 2020. It has grown every year but one since 2015.</li>
+          <li>The oil sands hold {FLUID_TAILINGS.display} of fluid tailings, and the inventory grew by 83.9 million cubic metres in 2025, about double the year before. It has grown every year but one since 2015.</li>
           <li>The industry's plan for every pond is to cap it with water and wait. The one full-scale test has run for eleven years. Its volume is down 15 percent and its toxins have not moved.</li>
-          <li>Alberta holds {TAILINGS_SECURITY.display} of security against a {TAILINGS_LIABILITY.display} cleanup bill for its oil sands and coal mines. That is {secured} percent. The mechanism meant to collect more fired for the first time in 2026, at one mine.</li>
+          <li>Alberta holds {TAILINGS_SECURITY.display} of security against a {TAILINGS_LIABILITY.display} cleanup bill for its oil sands and coal mines. That is {secured} percent. The rule meant to collect more fired for the first time in 2026, fifteen years after it was written.</li>
           <li>The ponds are not a chemistry problem that nobody can solve. They are an accounting problem that nobody is paid to solve. We call it the waiting discount.</li>
           <li>Most of what would fix them is already sitting within thirty kilometres: a mountain of coke, a mountain of sulphur, waste heat, and five months of winter.</li>
           <li>The First Nations asking for reuse instead of release are holding the stronger arithmetic. This paper shows why, and names the one rule that would make somebody finish.</li>
         </ul>
+      </section>
+
+      <section class="brief" aria-labelledby="corrected">
+        <h2 id="corrected">Corrected and updated, 21 December 2026</h2>
+        <p>When this paper was published on 14 October 2026, it said the rule that collects more security from a mine had never fired since 2011. That was wrong on the day we printed it. Two weeks earlier, the regulator's own filings showed Fort Hills paying $517 million, most of it under that rule.<sup><a href="#note-29">29</a>, <a href="#note-30">30</a></sup> Part three is corrected.</p>
+        <p>The other figures have moved to newer reports. The paper first said $1.8 billion held against $51.9 billion for the oil sands mines (3.5 percent, September 2025) and 1,505 million cubic metres of tailings (end of 2024). The newer numbers are below, and the argument does not change: more than nine dollars in ten of the bill are still not secured.</p>
       </section>
 
       <h3>How to read this</h3>
@@ -87,24 +105,25 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
       <p>Because waiting is free. That is the whole paper, and it takes five more parts to show.</p>
 
       <h2><span class="eyebrow">Part two</span> One coat, three problems</h2>
-      <p>On 13 October 2026, CBC News put the size of the ponds at 600,000 Olympic swimming pools, or the Island of Montreal under three metres of water.<sup><a href="#note-3">3</a></sup> The Alberta Energy Regulator's figure, in its own units, is {FLUID_TAILINGS.display} of fluid tailings at the end of 2025, up from 1,075 million in 2014.<sup><a href="#note-4">4</a></sup></p>
+      <p>On 13 October 2026, CBC News put the size of the ponds at 600,000 Olympic swimming pools, or the Island of Montreal under three metres of water.<sup><a href="#note-3">3</a></sup> The Alberta Energy Regulator's figure, in its own units, is {FLUID_TAILINGS.display} of fluid tailings at the end of 2025, up from 1,075 million in 2014.<sup><a href="#note-27">27</a></sup></p>
       <p>That number hides three different problems wearing one coat. The public argument is about one of them, and it is the smallest.</p>
 
       <BarTable name="Figure 1" rowHead="Year" columns={['Fluid tailings in the Athabasca oil sands region']} unit="Mm³" rows={[
         { label: '2014', values: [1075] },
+        { label: '2024', values: [1505] },
         { label: '2025', values: [FLUID_TAILINGS.value] },
-      ]}>Figure 1 · The inventory, new and legacy tailings combined, in millions of cubic metres. Source: Alberta Energy Regulator, State of Fluid Tailings Management for Mineable Oil Sands, 2025.<sup><a href="#note-4">4</a></sup></BarTable>
-      <p class="fig">The regulator reports the 2025 total and the year's net addition of 83.9 million cubic metres. Its own appendix gives a slightly different total, so the headline is cited as the report states it.</p>
+      ]}>Figure 1 · The inventory, new and legacy tailings combined, in millions of cubic metres. Source: Alberta Energy Regulator, State of Fluid Tailings Management for Mineable Oil Sands, 2024 and 2025 editions.<sup><a href="#note-4">4</a>, <a href="#note-27">27</a></sup></BarTable>
+      <p class="fig">The regulator reports the 2025 total and the year's net addition of 83.9 million cubic metres, up from 41.9 million in 2024. Its own appendix tables do not match its text: for 2024 they sum about 55 million higher, almost all of it at one mine. The headline is cited as the report states it.</p>
 
       <p><strong>The first problem is mud.</strong> Most of that is not water. It is a clay gel at 30 to 35 percent solids that will not settle in a human lifetime. The clay is mostly kaolinite and illite, and it holds its water by electric charge.<sup><a href="#note-5">5</a></sup></p>
       <p> Gravity has had sixty years. This is the volume problem, and it is nine tenths of the coat.</p>
-      <p><strong>The second problem is water.</strong> The ponds hold 364.8 million cubic metres of free water, the lowest the regulator has reported since 2014.<sup><a href="#note-4">4</a></sup> It carries the naphthenic acids, salts, and trace metals, vanadium above all.</p>
+      <p><strong>The second problem is water.</strong> At the end of 2024 the ponds held 380.7 million cubic metres of free water.<sup><a href="#note-4">4</a></sup> The regulator's 2025 report gives three different figures for 2025, from 364.8 to 380.7 million, and says the volumes are under review.<sup><a href="#note-27">27</a></sup> It carries the naphthenic acids, salts, and trace metals, vanadium above all.</p>
       <p> This is the toxicity problem. Treat-and-release, the thing in the news, is about this problem alone, and about a share of it, and about decades from now.</p>
       <p><strong>The third problem is money.</strong> Nobody is paid to finish. We get to that in Part three, because it is the one that explains the other two.</p>
       <p>Look at what happens when you fix the mud and ignore the money. In 2024 Canadian Natural ran 138.5 million cubic metres of tailings through a process at Horizon that injects carbon dioxide from its own hydrogen plant to make the clay settle. It is the largest single treatment stream in the industry.</p>
       <p> The company reported 84.7 million cubic metres as ready to reclaim. The regulator accepted 11.5 million, because it counts only the fine clay, and Horizon's own inventory rose in the same year.<sup><a href="#note-4">4</a></sup></p>
       <p>The best treatment in the industry, running flat out, did not make one site's number go down.</p>
-      <p>And the growth is not slowing. The regulator's own series shows the inventory growing in every year from 2015 to 2025 except one, and by 83.9 million cubic metres in 2025.<sup><a href="#note-4">4</a></sup> Any fix has to beat that before it touches the stock at all.</p>
+      <p>And the growth is not slowing. The regulator's own line is that tailings produced outran tailings reported as ready to reclaim in every year from 2015 to 2025 except one, 2021.<sup><a href="#note-27">27</a></sup> Any fix has to beat 84 million cubic metres a year, the 2025 figure, before it touches the stock at all.</p>
 
       <h2><span class="eyebrow">Part three</span> The waiting discount</h2>
       <p>In 2018 two engineers in Western Australia, Carneiro and Fourie, costed three ways of storing the tailings from one gold mine over its whole life, closure included. Wet slurry in a dam. Thickened paste. Filtered and stacked dry.<sup><a href="#note-6">6</a></sup></p>
@@ -112,15 +131,16 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
       <p>The wet dam still won on paper. The reason was a discount rate. At ten percent a year, a bill that falls due twenty years out is worth about a seventh of its face value today, so the cheapest plan on paper is the one that puts the bill furthest away.<sup><a href="#note-6">6</a></sup></p>
       <p>That is the waiting discount. The accounting convention, not the technology, is what makes a pond look cheap.</p>
       <p>Now bring it home. Alberta's Mine Financial Security Program is meant to hold money against the day a mine closes.</p>
-      <p> The regulator publishes the bill for oil sands and coal mines together. As of September 2026 the program held {TAILINGS_SECURITY.display} against an estimated {TAILINGS_LIABILITY.display}. That is {secured} percent. The oil sands mines' own share of the security was $3.9 billion. The last published split of the liability, for 2025, put the oil sands mines at $51.9 billion of $52.7 billion.<sup><a href="#note-7">7</a>, <a href="#note-27">27</a></sup></p>
-      <p>The program's trigger, the rule that collects more security when a company's assets fall below three times its liabilities, did not fire from 2011 until 2026, when Fort Hills' assets fell to 2.86 times its liabilities and its security rose from $39 million to $556 million.<sup><a href="#note-27">27</a></sup> In 2021 a rule change stopped it firing for some operators when it otherwise would have.<sup><a href="#note-7">7</a></sup> The Auditor General found the program's asset values more than double one operator's own forecast of its future net revenue.<sup><a href="#note-7">7</a></sup></p>
-      <p>The first new deposit since 2011 came from Syncrude in 2025, $869 million, because its mine has fewer than fifteen years of reserves left. Its security rose again in 2026, to $2.66 billion. The other five oil sands mines held within a dollar of what they held a year before.<sup><a href="#note-7">7</a>, <a href="#note-27">27</a></sup></p>
+      <p> As of September 2026 it held {TAILINGS_SECURITY.display} against an estimated {TAILINGS_LIABILITY.display} for the oil sands and coal mines together. That is {secured} percent.<sup><a href="#note-28">28</a></sup> The oil sands mines' own share of the security is {TAILINGS_SECURITY_OIL_SANDS.display}, up from $1.8 billion a year earlier.<sup><a href="#note-29">29</a></sup> Their share of the liability was last published for 2024, by the Auditor General: $51.9 billion of $52.7 billion. Nobody has published it since, so we do not divide one year's security by another year's bill.<sup><a href="#note-7">7</a></sup></p>
+      <p>The program's trigger, the rule that collects more security when a company's assets fall below three times its liabilities, did not fire from 2011 until 2026. In 2021 a rule change stopped it firing for some operators when it otherwise would have.<sup><a href="#note-7">7</a></sup> The Auditor General found the program's asset values more than double one operator's own forecast of its future net revenue.<sup><a href="#note-7">7</a></sup></p>
+      <p>The first new deposit since 2011 came from Syncrude in 2025, $869 million, because its mine has fewer than fifteen years of reserves left. It paid $1.58 billion more in 2026.<sup><a href="#note-7">7</a>, <a href="#note-30">30</a></sup></p>
+      <p>Then, in September 2026, the trigger fired for the first time. Fort Hills, owned by Suncor, saw its assets fall to 2.86 times its liability, and its security went from $39 million to $556 million. It also became the first oil sands mine made to pay for falling behind its own reclamation plan.<sup><a href="#note-29">29</a>, <a href="#note-30">30</a></sup> Every other mine has paid its 2011 base deposit and nothing since.</p>
 
-      <BarTable name="Figure 2" rowHead="Oil sands and coal mines, 2026" columns={['Billions of dollars']} unit="dollars" rows={[
+      <BarTable name="Figure 2" rowHead="Oil sands and coal mines, September 2026" columns={['Billions of dollars']} unit="dollars" rows={[
         { label: 'Closure liability, as estimated by the operators', values: [TAILINGS_LIABILITY.value] },
         { label: 'Security held by Alberta', values: [TAILINGS_SECURITY.value] },
-      ]}>Figure 2 · What is owed and what is held, oil sands and coal mines together, the only basis the regulator now publishes. Source: Alberta Energy Regulator, Mine Financial Security Program, 2026.<sup><a href="#note-27">27</a></sup></BarTable>
-      <p class="fig"><strong>Reading the figure.</strong> The liability is reported by the companies that owe it, not estimated by anyone else. For the oil sands mines alone it moved from $33 billion in 2021 to $56.5 billion in 2023 and back to $51.9 billion in 2024.<sup><a href="#note-7">7</a></sup> The security did not move at all until Syncrude's deposit in 2025 and Fort Hills' in 2026.<sup><a href="#note-27">27</a></sup></p>
+      ]}>Figure 2 · What is owed and what is held, oil sands and coal mines together, as the regulator publishes it. Source: Alberta Energy Regulator, Mine Financial Security Program, 29 September 2026.<sup><a href="#note-28">28</a></sup></BarTable>
+      <p class="fig"><strong>Reading the figure.</strong> The liability is reported by the companies that owe it, not estimated by anyone else, and it moved from $33 billion in 2021 to $56.5 billion in 2023, back to $51.9 billion for the oil sands mines in 2024, and to {TAILINGS_LIABILITY.display} with the coal mines in 2026.<sup><a href="#note-7">7</a>, <a href="#note-28">28</a></sup> One mine's own estimate rose by about $2.5 billion in a single year.<sup><a href="#note-30">30</a></sup> The security did not move at all until Syncrude's deposit in 2025.</p>
 
       <p>Put the two halves together. A deferred liability is value earned, every year, as long as nobody makes you post the money. The release ban that everyone argues about is, from inside that arithmetic, a convenient reason to wait.</p>
       <p class="view"><strong>Our view:</strong> this is not a story about bad people. It is a story about a discount rate doing exactly what discount rates do. The companies are behaving the way the rule tells them to. The rule is the thing to change.</p>
@@ -182,7 +202,7 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
       <p>A search for a company anywhere in the world that is paid per cubic metre to make a tailings number go down found none. There are engineering contracts and there are studies. There is no one whose invoice is the inventory.</p>
       <p>That is the whole gap, and it is one rule wide.</p>
       <p><strong>The rule.</strong> A yearly levy on every cubic metre of fluid tailings, set against the operator's own liability estimate, held in escrow, and paid out per cubic metre certified ready to reclaim.</p>
-      <p> Western Australia runs it by the hectare. Alberta already levies the industry for orphan wells. Divide {TAILINGS_LIABILITY.display} by {FLUID_TAILINGS.display} and the market is about $35 a cubic metre, made of money the companies already say they owe.</p>
+      <p> Western Australia runs it by the hectare. Alberta already levies the industry for orphan wells. Divide {TAILINGS_LIABILITY.display} by {FLUID_TAILINGS.display} and the market is about ${perM3} a cubic metre, made of money the companies already say they owe.</p>
       <p>Against that, the measured costs are small. Electricity for the in-place method is about a dollar. Filtered dry stacking in other industries runs one to four dollars a cubic metre before capital, if the clay cooperates.<sup><a href="#note-24">24</a></sup> Coke, cold and waste heat are closer to free.</p>
       <p> The products on the side, cement clay, salt, hydrogen, a few minerals, do not pay the bill. They flip the sign on the last cubic metre, which is enough once somebody is paid for it.</p>
       <p><strong>The experiments, cheapest first.</strong></p>
@@ -206,7 +226,7 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
         <li id="note-1">Syncrude and Suncor, <cite>2024 Pit Lake Monitoring and Research Report: Base Mine Lake Demonstration Summary 2012–2023</cite>, submitted to the Alberta Energy Regulator, 31 July 2024. <a href="https://era.library.ualberta.ca/items/a98747d6-d176-4fb9-a86e-ac82e12f6104">era.library.ualberta.ca</a></li>
         <li id="note-2">&quot;Sources and biodegradation potential of naphthenic acids in an oil sands pit-lake,&quot; <cite>Applied Geochemistry</cite>, 2026. <a href="https://www.sciencedirect.com/science/article/pii/S0883292726001794">sciencedirect.com</a></li>
         <li id="note-3">Kyle Bakx and Vincent McDermott, <cite>CBC News</cite>, &quot;Ottawa wants to expand the oilsands, but the industry&#x27;s wastewater problem will grow with it,&quot; 13 October 2026.</li>
-        <li id="note-4">Alberta Energy Regulator, <cite>State of Fluid Tailings Management for Mineable Oil Sands, 2025</cite>, 30 October 2026, sections 7 and 7.2 and figure 5: the regional total for 2025 as printed above; the annual change “increased from 41.9 Mm3 in 2024 to 83.9 Mm3 in 2025”; ponded water “a low of 364.8 Mm3 in 2025” (<a href="https://static.aer.ca/prd/documents/reports/2025-State-Fluid-Tailings-Management-Mineable-OilSands.pdf">static.aer.ca</a>). The Horizon and Pond 6 details are from the 2024 edition, October 2025, sections 8 and 13 and Table 3 (<a href="https://static.aer.ca/prd/documents/reports/2024-State-Fluid-Tailings-Management-Mineable-OilSands.pdf">static.aer.ca</a>).</li>
+        <li id="note-4">Alberta Energy Regulator, <cite>State of Fluid Tailings Management for Mineable Oil Sands, 2024</cite>, October 2025, sections 7, 7.2, 8 and 13 and Table 3. <a href="https://static.aer.ca/prd/documents/reports/2024-State-Fluid-Tailings-Management-Mineable-OilSands.pdf">static.aer.ca</a></li>
         <li id="note-5">Klohn Crippen Berger for MEND, <cite>Study of Tailings Management Technologies</cite>, Report 2.50.1, 2017, on the clay content and plasticity of mature fine tailings.</li>
         <li id="note-6">Carneiro and Fourie, &quot;A conceptual cost comparison of alternative tailings disposal strategies in Western Australia,&quot; <cite>Paste 2018</cite>, Australian Centre for Geomechanics. <a href="https://papers.acg.uwa.edu.au/d/1805_36_Carneiro/36_Carneiro.pdf">papers.acg.uwa.edu.au</a></li>
         <li id="note-7">Auditor General of Alberta, <cite>Mine Financial Security Program, Environment and Protected Areas: Audit of Implementation</cite>, December 2025. <a href="https://www.oag.ab.ca/wp-content/uploads/2025/12/2025-Mine-Financial-Security-Program-AOI.pdf">oag.ab.ca</a></li>
@@ -229,9 +249,11 @@ const secured = TAILINGS_SECURED_PCT.toFixed(1);
         <li id="note-24">Cacciuttolo et al., &quot;Dry Stacking of Filtered Tailings for Large-Scale Production Rates,&quot; <cite>Minerals</cite> 13(11):1445, 2023, read against MEND Report 2.50.1 above. <a href="https://www.mdpi.com/2075-163X/13/11/1445">mdpi.com</a></li>
         <li id="note-25">&quot;Oil Sands Petroleum Coke as Secondary Source of Vanadium,&quot; OneMine (CIM), an estimate of the stockpile at the end of 2025. <a href="https://onemine.org/documents/oil-sands-petroleum-coke-as-secondary-source-of-vanadium">onemine.org</a></li>
         <li id="note-26"><cite>CTV News Edmonton</cite> (The Canadian Press), &quot;Enbridge sells minority stake in 7 pipelines to Indigenous communities,&quot; 28 September 2022: Athabasca Indigenous Investments, 23 Treaty 6 and Treaty 8 communities, took an 11.57 percent interest in seven pipelines for $1.12 billion. <a href="https://edmonton.ctvnews.ca/enbridge-sells-minority-stake-in-7-pipelines-to-indigenous-communities-1.6087398">ctvnews.ca</a></li>
-        <li id="note-27">Alberta Energy Regulator, <cite>Annual Mine Financial Security Program Submissions</cite>, 2026 submissions for the 2025 reporting year: “As of September 29, 2026, the total cash deposits, letter of credit guarantees and demand forfeiture bonds for oil sands mines held in the security fund … amounted to $3 881 871 326 compared with $1 781 479 351 for September 2025”; Fort Hills, asset safety factor 2.86, security $556,258,876 (2025: $38,958,605); Syncrude Mildred Lake and Aurora North $2,657,021,458 (<a href="https://static.aer.ca/prd/documents/liability/AnnualMFSPSubmissions.pdf">static.aer.ca</a>). AER, MFSP liability and security, oil sands and coal mines, reported by 30 June 2026: liability $55.7 billion, security held $4.70 billion (<a href="https://static.aer.ca/prd/documents/liability/MFSP_Liability.pdf">static.aer.ca</a>). The Auditor General (note 7), footnote 10: “The breakdown between oil sands and coal mine reclamation liabilities is currently not publicly available.”</li>
+        <li id="note-27">Alberta Energy Regulator, <cite>State of Fluid Tailings Management for Mineable Oil Sands, 2025</cite>, 30 October 2026, section 7 (page 9) and section 7.2: the regional total, {FLUID_TAILINGS.display} at the end of 2025, up from 1,075 million in 2014; &quot;The reported annual change in volume of fluid tailings … increased from 41.9 Mm³ in 2024 to 83.9 Mm3 in 2025&quot;; produced exceeded ready-to-reclaim &quot;from 2015 to 2025, apart from 2021&quot;. Section 7.2 gives the 2025 pond water as 364.8 Mm³, another passage as 380.7 and Appendix 5 as 375.7, and notes the volumes &quot;are subject to change upon further review&quot;. <a href="https://static.aer.ca/prd/documents/reports/2025-State-Fluid-Tailings-Management-Mineable-OilSands.pdf">static.aer.ca</a></li>
+        <li id="note-28">Alberta Energy Regulator, <cite>Mine Financial Security Program: Security and Liability</cite>, 29 September 2026: reported by 30 June 2026, MFSP liability $55.7 billion and security held $4.70 billion, oil sands and coal mines. <a href="https://static.aer.ca/prd/documents/liability/MFSP_Liability.pdf">static.aer.ca</a></li>
+        <li id="note-29">Alberta Energy Regulator, <cite>Annual Mine Financial Security Program Submissions: 2026 Submissions for 2025 Reporting Year</cite>: &quot;As of September 29, 2026, the total … for oil sands mines held in the security fund … amounted to $3 881 871 326 compared with $1 781 479 351 for September 2025.&quot; <a href="https://static.aer.ca/prd/documents/liability/AnnualMFSPSubmissions.pdf">static.aer.ca</a></li>
+        <li id="note-30">Drew Yewchuk, &quot;The 2026 Mine Financial Security Program Update: More Volatility in Liability Estimates and an Asset-to-Liability Problem with the Fort Hills Mine,&quot; <cite>ABlawg</cite>, 23 October 2026: Syncrude posted $1,583,091,703 more, implying a liability estimate of $13.28 billion, up from $10.7 billion; Fort Hills posted $517,300,271 under the asset safety factor and outstanding reclamation deposits, the first outstanding reclamation deposit it knows of from any oil sands mine. <a href="https://ablawg.ca/2026/10/23/the-2026-mine-financial-security-program-update-more-volatility-in-liability-estimates-and-an-asset-to-liability-problem-with-the-fort-hills-mine/">ablawg.ca</a></li>
       </ol>
-      <p class="fig"><strong>Updated 21 December 2026.</strong> The figures now come from the regulator’s 2025 tailings report and its September 2026 security figures. The security and liability are given for oil sands and coal mines together, because the regulator no longer publishes the oil sands liability alone. The first edition said the program’s trigger had never fired; in 2026 it fired at Fort Hills, and this edition says so.</p>
       <p class="fig"><strong>A note on what is not in here.</strong> Every patent status above comes from Google Patents&#x27; mirror of the registries, which is not a legal opinion. The cost figures from other industries are for coarse tailings in other countries and other years, and no one has yet shown that oil sands clay filters at all. The paper says so where it uses them.</p>
 
       <Share
