@@ -257,8 +257,8 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   Every action sat on a major whose Node runtime GitHub had retired, and the
   adapter trailed a release that fixed a bug `vercel.json` works around, with
   nothing proposing either upgrade.
-  **`overrides` in `package.json` pins `tar` under `@mapbox/node-pre-gyp` to
-  8.x** (21 December 2026). The Vercel adapter reaches it through
+  **`overrides` in `package.json` pins `tar` to 8.x** (21 December 2026).
+  Its one user here is `@mapbox/node-pre-gyp`; the Vercel adapter reaches it through
   `@vercel/nft`, `node-pre-gyp` still asks for `tar ^7`, and every fix for a
   run of high-severity `tar` advisories is in 8, so `npm audit
   --audit-level=high` in `verify.yml` failed with no upstream release to take.
@@ -666,8 +666,9 @@ on a page built days earlier. What holds it now:
 - **A figure that comes from a DOCUMENT needs a `reviewBy` date; one that comes
   from an ENDPOINT does not.** Public Accounts of Canada is tabled each autumn
   and has no key-free API, so `$1,266B` cannot be live and "somebody will
-  remember" is not a mechanism. It carries a `reviewBy` (now `2027-12-15`) and a note
-  saying what to replace it with. Do not put review dates on figures with no
+  remember" is not a mechanism. It carries a `reviewBy` date (first 2026-12-15;
+  re-read and moved on to 2027-12-15 on 21 December 2026, when it became
+  `$1,306B` for March 2026) and a note saying what to replace it with. Do not put review dates on figures with no
   next edition — 563 lakes is not waiting on a release, and noise there teaches
   people to ignore the real ones.
   **The figure itself was verified against the primary source, not carried
@@ -952,7 +953,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
 /read + 14 long-form pieces  5 migrated from the old site (9,162 words)
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
-                             + The Waiting Discount, Paper No. 02 (4,962)
+                             + The Waiting Discount, Paper No. 02 (4,966)
                              + Common Barrel, Paper No. 03 (2,675)
                              + Under the Shield, Paper No. 04 (3,804)
                              + The Protein Leaves as Water, Paper No. 05 (4,838)
@@ -1125,6 +1126,17 @@ for any diagram added to a read. Its red field is set as the site's
 red-rule pull line; its cost and fund bars are a facts list and a BarTable
 (which gained a `billions` unit). The upload's progress bar, Google Fonts
 link and script were not carried over.
+
+**Two sessions did the 21 December 2026 repair at the same time.** PR #75
+(on `claude/air-density-altitude-jxahf0`) and PR #76 each re-read the four
+expired figures and corrected Paper No. 02, and reached the same numbers
+independently; #76 came second, merged `main` in, and kept the stricter wording (see the
+Paper No. 02 paragraph below), plus #75's Fort Hills detail. Before starting
+repair work, `git fetch` and read open PRs and the last day of `main`; a
+second Claude session may already be on it. #75's lesson stands: review
+dates come in pairs with the next edition, and when one passes, read the new
+edition, not just the number, because the claims around it may have moved
+too.
 
 **`/read/the-waiting-discount` is Northern Temper Paper No. 02** (14 October
 2026): the oil sands tailings ponds as three problems in one coat (the clay,

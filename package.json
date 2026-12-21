@@ -41,8 +41,6 @@
   "overrides": {
     "path-to-regexp": "^6.3.0",
     "zod": "^4.6.6",
-    "@mapbox/node-pre-gyp": {
-      "tar": "^8.1.12"
-    }
+    "tar": "^8.1.12"
   }
 }
