@@ -63,7 +63,7 @@ jobs:
       # support 7. Bump these deliberately, in a PR, like any dependency.
       - name: Install CI-only tools
         run: |
-          npm i --no-save playwright@1.63.0 @astrojs/check@0.9.10 typescript@6.0.3 html-validate@11.16.0
+          npm i --no-save playwright@1.66.1 @astrojs/check@0.9.12 typescript@6.0.3 html-validate@11.30.0
           npx playwright install --with-deps chromium
 
       # `npm run build` also runs check-french, check-llms, check-privacy and
