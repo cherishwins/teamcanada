@@ -653,8 +653,9 @@ on a page built days earlier. What holds it now:
 - **A figure that comes from a DOCUMENT needs a `reviewBy` date; one that comes
   from an ENDPOINT does not.** Public Accounts of Canada is tabled each autumn
   and has no key-free API, so `$1,266B` cannot be live and "somebody will
-  remember" is not a mechanism. It carries `reviewBy: '2026-12-15'` and a note
-  saying what to replace it with. Do not put review dates on figures with no
+  remember" is not a mechanism. It carries a `reviewBy` date (first 2026-12-15;
+  re-read and moved on to 2027-12-15 on 21 December 2026, when it became
+  `$1,306B` for March 2026) and a note saying what to replace it with. Do not put review dates on figures with no
   next edition — 563 lakes is not waiting on a release, and noise there teaches
   people to ignore the real ones.
   **The figure itself was verified against the primary source, not carried
@@ -1108,6 +1109,17 @@ for any diagram added to a read. Its red field is set as the site's
 red-rule pull line; its cost and fund bars are a facts list and a BarTable
 (which gained a `billions` unit). The upload's progress bar, Google Fonts
 link and script were not carried over.
+
+**Paper No. 02 was updated on 21 December 2026**, when its three figures
+passed their review date and blocked every deploy, as designed: the 2025
+tailings report and the MFSP figures of September 2026. The security pair
+moved to the regulator's combined oil sands and coal basis ($4.7B against
+$55.7B), because the oil-sands-only liability is no longer published; the
+page says so and keeps the 2025 split as history. The first edition's "the
+trigger has never fired" became false in 2026 (Fort Hills, asset safety
+factor 2.86) and the page now says so, in a dated note. Review dates come in
+pairs with the next edition; when one passes, read the new edition, not
+just the number, because the claims around it may have moved too.
 
 **`/read/the-waiting-discount` is Northern Temper Paper No. 02** (14 October
 2026): the oil sands tailings ponds as three problems in one coat (the clay,

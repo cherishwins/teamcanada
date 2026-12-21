@@ -97,7 +97,7 @@ export const READS: ReadMeta[] = [
   {
     slug: 'the-waiting-discount', title: 'The Waiting Discount', imprint: paperImprint(2), paper: 2,
     blurb: 'Sixty years of oil sands tailings, the regulator’s own numbers, and why the ponds are cheaper to keep than to clean. The one rule that would make somebody pay to finish.',
-    published: '2026-10-14', words: 4381,
+    published: '2026-10-14', modified: '2026-12-21', words: 4708,
   },
   {
     slug: 'the-warning-label', title: 'The Warning Label', imprint: paperImprint(1), paper: 1,
