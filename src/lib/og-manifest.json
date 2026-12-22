@@ -32,8 +32,8 @@
     "alt": "Northern Temper share card, black with the two-bear mark — The record: “How they actually voted”. Every division. Every ballot. Counted, not characterised. 99.9%, party-line, 250 divisions to 8 Dec 2026."
   },
   "/og/read.png": {
-    "src": "/og/read.1067543f.png",
-    "alt": "Northern Temper share card, black with the two-bear mark — The reads: “Read the homework”. Every claim, laid out in full, with sources. 42,636, words, sourced."
+    "src": "/og/read.36ee2ae8.png",
+    "alt": "Northern Temper share card, black with the two-bear mark — The reads: “Read the homework”. Every claim, laid out in full, with sources. 44,230, words, sourced."
   },
   "/og/support.png": {
     "src": "/og/support.2c97e7d7.png",
@@ -42,6 +42,15 @@
   "/og/join.png": {
     "src": "/og/join.c30db6ef.png",
     "alt": "Northern Temper share card, black with the two-bear mark — The coalition: “Put your name behind one country”. No account. No fee. Free to leave whenever you like. ∅, nothing to sign."
+  },
+  "/og/the-house-in-2026.png": {
+    "src": "/og/the-house-in-2026.6fbd78da.png",
+    "alt": "Northern Temper share card, black with the two-bear mark — The record, counted: “The House in 2026”. 191 recorded divisions. Every ballot, counted one way. 269 of 344, members never broke with their party, to 8 Dec 2026.",
+    "variants": {
+      "16x9": "/og/the-house-in-2026-16x9.7ccf6b9b.png",
+      "4x3": "/og/the-house-in-2026-4x3.c9d5aa5b.png",
+      "1x1": "/og/the-house-in-2026-1x1.4523baae.png"
+    }
   },
   "/og/the-model-comes-home.png": {
     "src": "/og/the-model-comes-home.417fa8a7.png",

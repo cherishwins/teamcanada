@@ -179,3 +179,15 @@ export function compute(s: Snapshot = RECORD): TheRecord {
 
   return { session: s.session, parliament, sessionNumber, fetched: s.fetched, source: s.source, first: votes[0]?.date ?? '', last: votes.at(-1)?.date ?? '', divisions, members, parties, agreement, summary };
 }
+
+/**
+ * The same record cut to one calendar year: every division dated in it, with
+ * the members and memberships unchanged. compute() over the cut counts that
+ * year exactly as it counts the session, so a year-end read and the record
+ * cannot disagree about method. /read/the-house-in-2026 and its share card
+ * both call it.
+ */
+export function inYear(year: number, s: Snapshot = RECORD): Snapshot {
+  const y = `${year}-`;
+  return { ...s, votes: s.votes.filter((v) => v.date.startsWith(y)) };
+}

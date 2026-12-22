@@ -19,6 +19,8 @@ const ROOT=process.argv[2] || 'public', OUT=process.argv[3] || 'public/og';
 // cannot update itself and a dated figure stays true after the page moves on.
 const loadTs = require('./load-ts.cjs');
 const record = require('./record/load.cjs')();
+// The year in the House, cut from the same snapshot by the same compute().
+const y2026 = (() => { const { compute, inYear } = loadTs('record'); return compute(inYear(2026)); })();
 const { getWater, getTrade, getProvinces, tradeLead, tradeName } = loadTs('sources');
 const { bill, big } = loadTs('calculator');
 const { C5_RETAINED_GDP, N_RESORPTION, TAILINGS_SECURED_PCT, TAILINGS_SECURITY, WHEY_SURTAX, MERX_NATIONAL } = loadTs('figures');
@@ -74,6 +76,10 @@ async function buildCards(){
   line:'No account. No fee. Free to leave whenever you like.', stat:'∅', statk:'nothing to sign'},
  // The Global Risk Institute's 2024 study, the share of Canadian pension
  // infrastructure held at home; one study's figure, named on the page.
+ // Counted from the snapshot cut to 2026 and dated, like the record card.
+ {slug:'the-house-in-2026', label:'The record, counted', title:'The House\nin 2026',
+  line:`${y2026.summary.divisions} recorded divisions. Every ballot, counted one way.`,
+  stat:`${y2026.summary.neverBroke} of ${y2026.summary.rated}`, statk:`members never broke with their party, to ${cpDate(y2026.last)}`},
  {slug:'the-model-comes-home', label:paperImprint(8), title:'The model\ncomes home',
   line:'Canada built the way the world owns roads and power with its savings. Bring it home.',
   stat:'7%', statk:'of Canadian pension infrastructure, at home'},
