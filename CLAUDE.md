@@ -434,6 +434,14 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   still resolve; weekly and on demand, never on a PR (other people's outages
   must not turn a review red). The same workflow runs
   `tools/check-csp-live.cjs` — the CSP against the real vendors on production.
+  **A dead link is usually a moved page: look on the publisher's own site before
+  replacing a source.** Of eight dead citations on 22 December 2026, four had
+  only moved. Cite the issuer's release over a news rewrite; it lasts longer.
+  **`fitforgov.com` (the owner's own domain, linked from `/join` and `/math`)
+  expired on 6 November 2026** and was in its registry's redemption period on
+  22 December. If the owner lets it go, take those links and the two printed
+  `jesse@fitforgov.com` addresses off the site the same day: whoever registers
+  it next gets the traffic and the mail.
 - `.htmlvalidate.json` — config for the HTML validity step in CI.
 - `source-material/` — raw uploads, 107 MB, **not deployed**. Prune or move to
   external storage; it is cloned on every checkout.
@@ -1028,7 +1036,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
                              + The Waiting Discount, Paper No. 02 (4,966)
-                             + Common Barrel, Paper No. 03 (2,675)
+                             + Common Barrel, Paper No. 03 (2,694)
                              + Under the Shield, Paper No. 04 (3,804)
                              + The Protein Leaves as Water, Paper No. 05 (4,838)
                              + The Notice Is Free, Paper No. 06 (2,728)
