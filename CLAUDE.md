@@ -292,12 +292,15 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   `aria-allowed-attr` on `role="none"` beside `aria-hidden`. A decorative mark
   now carries `aria-hidden="true"` and no role at all, which is all it ever
   needed, and CI runs 11.30.0 since 21 December 2026.
-  **Five moderate `npm audit` advisories are left on purpose** (December 2026):
-  `css-what` under `svgo` under Astro. Astro imports `svgo` only when an SVG
-  optimizer is configured, and this site configures none, so the code never
-  runs; the fixed `css-what` is a major that `svgo` 4 does not accept, so an
-  override would trade an unreachable advisory for a real break. Take the fix
-  when `svgo` takes `css-what` 8.
+  **`css-select`, `css-what` and `domutils` are pinned past `svgo`'s own
+  ranges** (22 December 2026), because high-severity `domutils` advisories
+  turned `verify` red overnight. All three sit under `svgo` under Astro, which
+  loads `svgo` only when an SVG optimizer is configured, and this site
+  configures none, so the code never runs here. The pins were still tested:
+  `svgo` gave byte-identical output on every SVG in the repo and on one built
+  of awkward selectors, before and after. An earlier note here said such an
+  override would break `svgo`; nobody had run it. Drop the three when `svgo`
+  asks for `css-select` 7. `npm audit` reads 0.
 - `.nvmrc` and `engines` in `package.json` — **the Node version, written
   once.** CI reads `.nvmrc`; Vercel reads `engines` for the build and the
   functions. It was declared nowhere, and three machines each chose. It is
