@@ -406,7 +406,10 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   fast, went red on the next PR. What found the rest was the real `playSeat`
   run twelve at once, with every scroll logged. Two rules came of it: **send a
   moving page to a computed place, never stop it where it seems to be**, and
-  **`scrollend` for an earlier scroll arrives after the next one has started**.
+  **never wait for `scrollend`**: one for an earlier scroll arrives after the
+  next has started, and a glide cut short may send none. The page now looks for
+  itself whether it has stopped. CI's Chrome is newer than the sandbox's, and
+  the version that leaned on `scrollend` passed here and failed there.
 - `tools/check-sitemap.cjs` — the sitemap and the pages' robots meta must
   agree (every `.html` the build writes, not only `index.html`: `404.html`
   answered 200 at its own filename, indexable, until the generic `.html`

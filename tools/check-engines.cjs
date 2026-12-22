@@ -196,7 +196,7 @@ async function playSeat(browser, name, options, reducedMotion) {
     await page.evaluate(() => scrollBy({ top: 400, behavior: 'instant' }));
     await page.click('#next');
     await settle();
-    if (!(await page.evaluate(readable, 'article.q.on .qt'))) bad('the next question is hidden behind something');
+    if (!(await page.evaluate(readable, 'article.q.on .qt'))) bad(`the next question is hidden behind something ${await page.evaluate(where, 'article.q.on .qt')}`);
     // On a phone the buttons ride the foot of the screen, whatever the length of the bill.
     if (options.viewport.width < 820 && !(await page.evaluate(reachable, `[data-vote="${v}"]`))) bad(`the ${v} button is not under a finger`);
     await page.click(`[data-vote="${v}"]`);

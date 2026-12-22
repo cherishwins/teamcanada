@@ -397,20 +397,26 @@ const description =
   let order: number[] = [], at = 0, mine: string[] = [];
   const cast = () => mine.filter((v) => v === 'Y' || v === 'N').length;
 
-  let glide = 0, goal = 0, shown: HTMLElement | null = null, until = 0;
-  addEventListener('scrollend', () => {
-    // The end of an earlier scroll is reported late, after this one has begun: only arriving counts.
-    if (Math.abs(scrollY - goal) < 2) glide = 0;
-    // The browser scrolls by itself too, as when a key moves to a button. Look again
-    // once it rests, unless the reader has taken over.
-    if (shown && performance.now() < until) place(shown);
-  });
+  let gliding = false, shown: HTMLElement | null = null, until = 0, last = 0, watch = 0;
+  // Ask the page whether it has stopped; do not wait to be told. Browsers differ on
+  // when scrollend comes, and a glide cut short may never send one. They also scroll
+  // by themselves, as when a key moves to a button. So look until the line has had
+  // time to settle, unless the reader has taken over.
+  function rest() {
+    if (!shown || performance.now() > until) { gliding = false; return; }
+    if (scrollY === last) { gliding = false; place(shown); }
+    last = scrollY;
+    watch = window.setTimeout(rest, 120);
+  }
   for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, () => { shown = null; }, { passive: true, capture: true });
   /** Move focus to what changed, and scroll only if a reader could not see it: on a phone the chamber covers the top and the buttons the foot. */
   function settle(el: HTMLElement) {
     el.focus({ preventScroll: true });
-    shown = el; until = performance.now() + 2000;
+    shown = el; until = performance.now() + 1500;
     place(el);
+    last = -1;
+    clearTimeout(watch);
+    watch = window.setTimeout(rest, 120);
   }
   function place(el: HTMLElement) {
     const stage = $('stage'), narrow = getComputedStyle(stage.parentElement!).display !== 'grid';
@@ -419,14 +425,13 @@ const description =
     // In view is good enough only when the page is still. A quick tap lands while
     // it is gliding to the bill, and stopping it there is a race: the browser may
     // already be some pixels further on. Send it to the right place instead.
-    if (performance.now() > glide && r.top >= head && r.bottom <= foot) return;
+    if (!gliding && r.top >= head && r.bottom <= foot) return;
     // The whole question if it fits, else the line itself.
     let by = panel.getBoundingClientRect().top - head;
     if (r.bottom - by > foot) by = r.top - head - 16;
     if (Math.abs(by) < 1) return;
-    if (!still.matches) glide = performance.now() + 2000;
-    goal = scrollY + by;
-    scrollTo({ top: goal, behavior: still.matches ? 'auto' : 'smooth' });
+    gliding = !still.matches;
+    scrollTo({ top: scrollY + by, behavior: still.matches ? 'auto' : 'smooth' });
   }
 
   function deal(focus = true) {
