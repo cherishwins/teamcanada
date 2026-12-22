@@ -242,7 +242,10 @@ const description =
   .room .mp { margin-block: var(--space-4); }
   .room .mp label { display: block; font-family: var(--font-display); font-weight: var(--fw-label); font-size: 20px; text-transform: uppercase; }
   /* 16px at least: iOS zooms the page into any smaller field it focuses. */
-  .room select { width: 100%; max-width: 32rem; min-height: 52px; margin-top: 10px; padding: 10px 14px; font: inherit; font-size: max(16px, 1em); background: var(--nt-n-900); color: var(--nt-white); border: 1px solid var(--nt-n-440); border-radius: var(--radius); }
+  .room select { width: 100%; max-width: 32rem; min-height: 52px; margin-top: 10px; padding: 10px 14px; font: inherit; font-size: max(16px, 1em); background: var(--nt-n-900); color: var(--nt-white); border: 1px solid var(--nt-n-440); border-radius: var(--radius);
+    /* Safari draws its own glossy menu unless told not to; the arrow is ours, everywhere. */
+    -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
   .room #mp-line { margin-top: var(--space-2); min-height: 3.3em; }
   .room .keep { flex-wrap: wrap; max-width: 32rem; }
   .room .keep button { flex-basis: 9rem; font-size: 16px; }

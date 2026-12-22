@@ -79,6 +79,9 @@ async function everyPage(browser, name, options) {
   }
   // The reveal: walk the home page and look for anything still faded out.
   await go('/');
+  // The opening draws itself in. Give it its time, then the headline must be there.
+  await page.waitForTimeout(3500);
+  if (!(await page.evaluate(() => +getComputedStyle(document.querySelector('.hero h1')).opacity > 0.95))) bad('the home headline never arrives');
   await shot('home');
   const height = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < height; y += options.viewport.height * 0.6) {
