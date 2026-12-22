@@ -1,0 +1,268 @@
+---
+import Record from '../../layouts/Record.astro';
+import Share from '../../components/Share.astro';
+import Stat from '../../components/Stat.astro';
+import { AREAS, DIVISIONS, HELD, Q10, QUESTIONS, SUMMARY as S, officialPage, remain, turnout, withProvince } from '../../lib/alberta';
+import { datasetSchema, DATASETS } from '../../lib/schema';
+
+/**
+ * Alberta's referendum, counted: every division, drawn as one column as wide
+ * as its vote and as tall as its share to remain, so the picture is made of
+ * voters and not of land. A map of the same count is mostly empty prairie.
+ *
+ * The question did not ask "stay or leave". The second option was to start
+ * the legal process toward a binding vote, and every label says so.
+ *
+ * The figures are all lib/alberta.ts. The one script swaps the sentence that
+ * already rides on each <option> and marks that division's column; with
+ * scripting off the picker is not shown, and the ledger has every division.
+ */
+const fmt = new Intl.NumberFormat('en-CA');
+const pct = (x: number, d = 1) => `${(x * 100).toFixed(d)}%`;
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+const held = day(HELD);
+const rest = AREAS[2];
+const [near, far] = S.other;
+const gap = (d: typeof near) => fmt.format(d.votes[9][1] - d.votes[9][0]);
+const byName = [...DIVISIONS].sort((a, b) => a.name.localeCompare(b.name, 'en-CA'));
+const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'all nine'];
+const line = (d: typeof near) => {
+  const [a, b] = d.votes[9];
+  return `${d.name}: ${fmt.format(a)} votes to remain, ${fmt.format(b)} to start the process. ` +
+    `That is ${pct(remain(d))} to remain, with ${pct(turnout(d))} of electors voting. ` +
+    `On the other nine questions it answered as the province did on ${WORDS[withProvince(d)]}.`;
+};
+
+const description =
+  `Alberta's referendum of ${held}, counted division by division from the official results: ` +
+  `${fmt.format(S.stay)} votes to remain in Canada, ${pct(S.share, 2)}, and ${S.stayed} of ${S.divisions} divisions. Find yours.`;
+const schema = [datasetSchema(DATASETS.find((d) => d.endpoint === '/api/alberta.json')!, '/record/alberta')];
+---
+<Record
+  title="Alberta Chose Canada" description={description} path="/record/alberta" schema={schema} ogImage="/og/alberta.png"
+  label="The record · Alberta" heading="Alberta<br>chose Canada."
+>
+  <p slot="lede" class="nt-lede">
+    On {held}, Albertans were asked whether to remain a province of Canada. {fmt.format(S.stay)} of them chose to.
+  </p>
+
+  <!-- ===== every division, drawn ===== -->
+  <section class="ab-draw">
+    <div class="nt-wrap">
+      <figure>
+        <div class="fields" style={`--cols:${AREAS.map((a) => `${a.valid}fr`).join(' ')}`} role="img" aria-label={`The ${S.divisions} electoral divisions of Alberta as columns, each as wide as its vote and as tall as its share to remain in Canada. ${AREAS.map((a) => `${a.name}: ${pct(a.share)} to remain, ahead in ${a.stayed} of ${a.divisions.length} divisions`).join('. ')}. The ledger below lists every one.`}>
+          {AREAS.map((a) => (
+            <div class="field" style={`--v:${a.valid}`}>
+              <div class="cols">
+                {a.divisions.map((d, i) => (
+                  <i data-ed={d.n} style={`flex-grow:${d.votes[9][0] + d.votes[9][1]};--h:${(remain(d) * 100).toFixed(2)}%;--i:${i}`}></i>
+                ))}
+              </div>
+              <div class="who"><b>{pct(a.share)}</b> <span>{a.name}</span> <span class="of">{a.stayed} of {a.divisions.length} divisions</span></div>
+            </div>
+          ))}
+        </div>
+        <figcaption class="nt-caption">
+          One column for each division, as wide as its vote. White is the share to remain; grey is the share to start the process
+          toward a binding vote on separation. The black line is half.
+        </figcaption>
+      </figure>
+
+      <div class="find" id="find" hidden>
+        <label for="ed">Find a division</label>
+        <select id="ed">
+          <option value="">Choose one of the {S.divisions}</option>
+          {byName.map((d) => <option value={d.n} data-line={line(d)}>{d.name}</option>)}
+        </select>
+        <p id="ed-line" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== what it says ===== -->
+  <section class="nt-light">
+    <div class="nt-wrap">
+      <div class="nt-label">The count</div>
+      <hr class="nt-rule" />
+      <h2 class="nt-display md" style="max-width:20ch;">It was not only the cities.</h2>
+      <div class="stats">
+        <Stat value={pct(S.share, 2)} label="Of valid votes, to remain in Canada" />
+        <Stat value={`${S.stayed}/${S.divisions}`} label="Divisions where remaining led" />
+        <Stat value={pct(rest.share)} label="To remain, outside Calgary and Edmonton" />
+        <Stat value={pct(S.turnout, 2)} label="Of electors voted on the question" />
+      </div>
+      <div class="nt-prose">
+        <p>
+          The {rest.divisions.length} divisions outside Calgary and Edmonton cast {pct(rest.valid / S.valid, 0)} of the valid votes, and remaining led in
+          {' '}{rest.stayed} of them. It led in Fort McMurray and in Grande Prairie, in Red Deer, in Lethbridge and in Medicine Hat.
+        </p>
+        <p>
+          In two divisions the other option led: {near.name}, by {gap(near)} votes, and {far.name}, by {gap(far)}.
+        </p>
+        <p>
+          Across the province {fmt.format(S.start)} people marked that option, one voter in four. They used a lawful vote to say
+          something is wrong, and they are our neighbours still. A country that was chosen owes them a hearing.
+        </p>
+        <p>
+          The next evening Premier Danielle Smith told the province: "for as long as I am Premier, I will honour this mandate
+          from Albertans and will not be holding another referendum on this issue." The{' '}
+          <a href="https://www.alberta.ca/premiers-address-to-the-province">full address</a> is on Alberta's own site.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== the questions, as asked ===== -->
+  <section>
+    <div class="nt-wrap">
+      <div class="nt-label">The ballot, word for word</div>
+      <hr class="nt-rule" />
+      <h2 class="nt-display md" style="max-width:22ch;">Ten questions, one day.</h2>
+      <div class="nt-prose one">
+        <p>
+          The first five were about immigration, public services and voting, and the majority said yes to each. The next four
+          were about changing the Constitution, and the majority said no to each. The tenth was the one the country watched.
+        </p>
+      </div>
+      <ol class="asked">
+        {QUESTIONS.map((q) => {
+          const [a, b] = q.total, share = a / (a + b), ten = q === Q10;
+          return (
+            <li class={ten ? 'ten' : undefined}>
+              <div class="no" aria-hidden="true">{q.n}</div>
+              <div>
+                <p>{q.text}</p>
+                <div class="bar" aria-hidden="true"><i style={`width:${(share * 100).toFixed(2)}%`}></i></div>
+                <p class="ans"><b>{pct(share, 2)} {ten ? 'to remain' : 'yes'}</b> <span>{fmt.format(a)} to {fmt.format(b)}</span></p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== the ledger ===== -->
+  <section class="nt-light">
+    <div class="nt-wrap">
+      <div class="nt-label">The ledger</div>
+      <hr class="nt-rule" />
+      <h2 class="nt-display md" style="max-width:20ch;">Every division, as Elections Alberta counted it.</h2>
+      <section class="tw" tabindex="0" aria-label="Every electoral division">
+        <table class="ledger alberta">
+          <caption class="nt-caption">Question 10, {held}. Each name links to that division's official results, voting place by voting place.</caption>
+          <thead><tr><th scope="col">Division</th><th scope="col">Remain</th><th scope="col">Start the process</th><th scope="col">Share to remain</th><th scope="col">Turnout</th></tr></thead>
+          <tbody>
+            {byName.map((d) => (
+              <tr>
+                <td><a href={officialPage(d)}>{d.name}</a></td>
+                <td class="num" data-label="Remain">{fmt.format(d.votes[9][0])}</td>
+                <td class="num" data-label="Start">{fmt.format(d.votes[9][1])}</td>
+                <td class="num" data-label="Share">{pct(remain(d))}</td>
+                <td class="num" data-label="Turnout">{pct(turnout(d))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== method ===== -->
+  <section>
+    <div class="nt-wrap">
+      <div class="nt-label">Method and sources</div>
+      <hr class="nt-rule" />
+      <h2 class="nt-display md" style="max-width:20ch;">Turnout was {pct(S.turnout, 1)}, not 70.4%.</h2>
+      <div class="nt-prose">
+        <p>
+          You may have read 70.4%. Elections Alberta first published that figure without the voters who registered on voting day,
+          then <a href="https://www.elections.ab.ca/resources/media/news-releases/2026-10-29-2/">corrected it</a>. With them in the
+          count of electors it is {pct(S.turnout, 2)}: {fmt.format(S.cast)} ballots from {fmt.format(S.electors)} electors.
+        </p>
+        <p>
+          Every share here is of valid votes, as in the official results. Another {fmt.format(S.spoiled)} ballots on this question were blank,
+          declined or rejected, {pct(S.spoiled / S.cast)} of those cast. The order that put Question 10 on the ballot
+          {' '}<a href="https://www.elections.ab.ca/elections/referendum/referendum-results/">made its result not binding</a>.
+        </p>
+        <p>
+          The count comes from <a href="https://officialresults.elections.ab.ca/">Elections Alberta's official results</a>, one sheet for each
+          question, and this site checks that the {S.divisions} divisions add up to every printed total. All ten questions, by division, are at
+          {' '}<a href="/api/alberta.json" data-astro-prefetch="false"><code>/api/alberta.json</code></a>. How the House of Commons votes is on <a href="/record">the record</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Share
+    quote={`Alberta was asked, and Alberta chose Canada: ${fmt.format(S.stay)} votes to remain, ${S.stayed} of ${S.divisions} divisions, and ${pct(rest.share, 0)} outside Calgary and Edmonton. Every division, counted.`}
+  />
+</Record>
+
+<style is:global>
+  .rec .ab-draw { padding-top: 0; }
+  /* Side by side, the three fields are as wide as their votes, so a column's
+     width means the same everywhere. Stacked on a phone each takes the full
+     width and its HEIGHT follows its votes instead: either way equal areas
+     are equal numbers of voters. */
+  .rec .fields { display: grid; gap: 30px; }
+  .rec .cols { position: relative; display: flex; align-items: stretch; gap: 1px; height: calc(var(--v) * .00025px); }
+  .rec .cols i { flex: 1 1 0; min-width: 0; background: linear-gradient(var(--nt-white), var(--nt-white)) bottom / 100% var(--h) no-repeat var(--nt-n-700); transform-origin: bottom; }
+  .rec .cols i.me { background-image: linear-gradient(var(--nt-red), var(--nt-red)); }
+  .rec .cols::after { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--nt-black); }
+  .rec .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: 10px; font-family: var(--font-display); font-weight: var(--fw-label); font-size: var(--type-label); letter-spacing: var(--ls-key); text-transform: uppercase; }
+  .rec .who b { font-weight: var(--fw-display); font-size: clamp(30px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -.01em; }
+  .rec .who .of { color: var(--text-muted); }
+  .rec .ab-draw figcaption { margin-top: var(--space-3); max-width: 62ch; }
+  @media (min-width: 820px) {
+    .rec .fields { grid-template-columns: var(--cols); gap: clamp(18px, 2vw, 32px); }
+    .rec .cols { height: clamp(260px, 44vh, 440px); gap: 2px; }
+    .rec .who { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rec .cols i { animation: ab-rise var(--dur-bar) var(--ease) calc(var(--i) * 14ms) backwards; transition: background-color .2s var(--ease); }
+    @keyframes ab-rise { from { transform: scaleY(0); } }
+  }
+  @media print { .rec .cols, .rec .bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .rec .find { display: none; } }
+
+  .rec .find { margin-top: clamp(28px, 4vh, 48px); }
+  .rec .find label { display: block; font-family: var(--font-display); font-weight: var(--fw-label); font-size: var(--type-label); letter-spacing: var(--ls-key); text-transform: uppercase; }
+  .rec .find select {
+    width: 100%; max-width: 32rem; min-height: 52px; margin-top: 10px; padding: 10px 44px 10px 14px; font: inherit; font-size: max(16px, 1em);
+    color: var(--nt-white); border: 1px solid var(--nt-n-440); border-radius: var(--radius); appearance: none; -webkit-appearance: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 16px center no-repeat var(--nt-n-900);
+  }
+  /* Room for the answer is kept before it arrives, so choosing moves nothing. */
+  .rec .find p { margin-top: var(--space-3); max-width: 58ch; min-height: 6.4em; color: var(--nt-n-220); }
+
+  .rec .nt-prose.one { columns: 1; }
+  .rec .asked { list-style: none; margin-top: clamp(26px, 4vh, 46px); }
+  .rec .asked li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 clamp(10px, 2vw, 28px); padding: var(--space-3) 0; border-top: 1px solid var(--nt-n-700); }
+  .rec .asked .no { font-family: var(--font-display); font-weight: var(--fw-display); font-size: 34px; line-height: 1; color: var(--text-muted); }
+  .rec .asked p { max-width: 74ch; color: var(--nt-n-220); }
+  .rec .asked .bar { position: relative; height: 14px; max-width: 46rem; margin: var(--space-2) 0 10px; background: var(--nt-n-700); }
+  .rec .asked .bar i { position: absolute; inset: 0 auto 0 0; background: var(--nt-white); }
+  .rec .asked .bar::after { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 1px); width: 2px; background: var(--nt-black); }
+  .rec .asked .ans { display: flex; flex-wrap: wrap; gap: 0 14px; font-variant-numeric: tabular-nums; }
+  .rec .asked .ans b { color: var(--nt-white); }
+  .rec .asked .ten { border-top: var(--border-key) solid var(--nt-red); }
+  .rec .asked .ten .no, .rec .asked .ten > div > p:first-child { color: var(--nt-white); }
+
+  @container (max-width: 66rem) { .rec .alberta td:first-child { flex-basis: 100%; } }
+</style>
+
+<script is:inline>
+  // Each division's sentence is written at build time and rides on its
+  // <option>. This shows it and marks the column: no figure lives here.
+  (() => {
+    const sel = document.getElementById('ed'), out = document.getElementById('ed-line');
+    const show = () => {
+      document.querySelector('.cols .me')?.classList.remove('me');
+      out.textContent = sel.selectedOptions[0].dataset.line || '';
+      if (sel.value) document.querySelector(`.cols [data-ed="${sel.value}"]`).classList.add('me');
+    };
+    document.getElementById('find').hidden = false;
+    sel.addEventListener('change', show);
+    show();
+  })();
+</script>

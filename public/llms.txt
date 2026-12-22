@@ -29,6 +29,8 @@ will eventually be wrong.
 - [Take your seat](https://northerntemper.ca/record/seat): vote on real bills in Parliament's own summaries, chosen by a stated rule, and see which parties and which MP voted the same way; nothing is stored or sent
 - [Every division](https://northerntemper.ca/record/divisions): the ledger of divisions, one row per recorded vote with every party's position and dissent count, each linked to the official record
 - [Every member](https://northerntemper.ca/record/members): the ledger of members, one row per MP with ballots cast, party-line rate and every break with their party
+- [Alberta chose Canada](https://northerntemper.ca/record/alberta): the referendum of October 19, 2026, counted for every electoral division from the official results, with all ten questions as they were worded
+- [Alberta data](https://northerntemper.ca/api/alberta.json): that count as JSON, ten questions by 87 divisions
 - [Record data](https://northerntemper.ca/api/record.json): the whole record as JSON, rebuilt after each sitting day
 - [Water](https://northerntemper.ca/api/water.json): renewable internal fresh water, Canada and the United States, FAO AQUASTAT via the World Bank
 - [Economy](https://northerntemper.ca/api/figures.json): GDP, population, CPI, policy rate, USD/CAD
@@ -39,7 +41,8 @@ will eventually be wrong.
 
 All endpoints are public, CORS-open and need no key. Sources: Statistics Canada
 (WDS), Bank of Canada (Valet), Environment and Climate Change Canada, and FAO
-AQUASTAT via the World Bank.
+AQUASTAT via the World Bank. The votes come from the House of Commons and from
+Elections Alberta.
 
 ## Reading
 

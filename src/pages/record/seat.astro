@@ -403,7 +403,9 @@ const description =
     const stage = $('stage'), narrow = getComputedStyle(stage.parentElement!).display !== 'grid';
     const head = document.querySelector<HTMLElement>('.nav')!.offsetHeight + (narrow ? stage.offsetHeight : 0);
     const foot = innerHeight - $('bar').offsetHeight, r = el.getBoundingClientRect();
-    if (r.top >= head && r.bottom <= foot) return;
+    // In view already, but perhaps only passing through: a quick tap lands while
+    // the page is still gliding to the bill, and the glide would carry it off.
+    if (r.top >= head && r.bottom <= foot) return scrollTo({ top: scrollY, behavior: 'instant' });
     // The whole question if it fits, else the line itself.
     let by = panel.getBoundingClientRect().top - head;
     if (r.bottom - by > foot) by = r.top - head - 16;

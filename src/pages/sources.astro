@@ -8,6 +8,7 @@ import { upstream } from '../lib/upstream';
 import { datasetSchema, DATASETS } from '../lib/schema';
 import { FIXED_FIGURES } from '../lib/figures';
 import { compute } from '../lib/record';
+import { AREAS, SUMMARY as AB } from '../lib/alberta';
 import { paper } from '../lib/seat';
 
 /**
@@ -119,6 +120,17 @@ const COUNTED: Row[] = [
   { figure: 'Bills on the paper at /record/seat', value: String(paper(rec).questions.length),
     source: 'Parliament of Canada, the summary printed in each bill; chosen by the rule on /record/seat', period: `${rec.first} to ${rec.last}`, live: false,
     note: 'Every second-reading vote where two parties\' benches stood on opposite sides and the bill\'s own summary is short enough to read first. The votes left out are listed there with the reason.' },
+  { figure: 'Alberta, valid votes to remain in Canada', value: `${(AB.share * 100).toFixed(2)}%`,
+    source: 'Elections Alberta, official results, Question 10', table: 'referendum/202610', period: '19 October 2026', live: false,
+    note: `${fmt.format(AB.stay)} votes to ${fmt.format(AB.start)}. The second option was to start the legal process toward a binding vote on separation. Every division is on /record/alberta.` },
+  { figure: 'Alberta, divisions where remaining led', value: `${AB.stayed} of ${AB.divisions}`,
+    source: 'Counted from the official results', table: 'referendum/202610', period: '19 October 2026', live: false },
+  { figure: 'Alberta, to remain, outside Calgary and Edmonton', value: pct(AREAS[2].share),
+    source: 'Counted from the official results', table: 'referendum/202610', period: '19 October 2026', live: false,
+    note: `The ${AREAS[2].divisions.length} divisions whose names do not begin with Calgary or Edmonton. Some of them hold suburbs of the two cities.` },
+  { figure: 'Alberta, turnout on the question', value: `${(AB.turnout * 100).toFixed(2)}%`,
+    source: 'Elections Alberta, official results, Question 10', table: 'referendum/202610', period: '19 October 2026', live: false,
+    note: 'First published as 70.4%, then corrected by Elections Alberta to count the voters who registered on voting day.' },
 ];
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
@@ -209,7 +221,7 @@ const description =
 
         <section class="tw" tabindex="0" aria-label="Counted figures, scrolls sideways">
           <table>
-            <caption class="nt-caption">Counted, not fetched and not typed: the record's own figures, from the committed snapshot</caption>
+            <caption class="nt-caption">Counted, not fetched and not typed: the record's own figures, from the committed snapshots</caption>
             <thead><tr><th scope="col">Figure</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Period</th></tr></thead>
             <tbody>
               {COUNTED.map((r) => (

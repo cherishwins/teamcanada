@@ -108,6 +108,7 @@ const AGENCY = {
   boc: { '@type': 'Organization', name: 'Bank of Canada', url: 'https://www.bankofcanada.ca/' },
   eccc: { '@type': 'Organization', name: 'Environment and Climate Change Canada', url: 'https://www.canada.ca/en/environment-climate-change.html' },
   fao: { '@type': 'Organization', name: 'Food and Agriculture Organization of the United Nations (AQUASTAT)', url: 'https://www.fao.org/aquastat/' },
+  electionsAb: { '@type': 'Organization', name: 'Elections Alberta', url: 'https://www.elections.ab.ca/' },
   house: { '@type': 'Organization', name: 'House of Commons of Canada', url: 'https://www.ourcommons.ca/' },
 } as const;
 type Agency = keyof typeof AGENCY;
@@ -207,6 +208,17 @@ export const DATASETS: DatasetMeta[] = [
     landing: '/record',
     frequency: 'P1D',
     keywords: ['Canada', 'House of Commons', 'Parliament', 'recorded divisions', 'votes', 'members of Parliament', 'party discipline', 'open data'],
+  },
+  {
+    name: 'Alberta referendum of 19 October 2026, by electoral division',
+    description: 'The official count of all ten questions on Alberta\'s ballot of 19 October 2026, for each of the 87 electoral divisions: votes for each option, every ballot cast and the number of electors, with the full wording of each question. Question 10 asked whether Alberta should remain a province of Canada. Taken from the ten spreadsheets Elections Alberta publishes and checked against every printed total.',
+    endpoint: '/api/alberta.json',
+    short: 'the Alberta referendum of October 2026, ten questions by 87 divisions',
+    spatialCoverage: 'Alberta, Canada',
+    basedOn: [{ id: 'referendum/202610', agency: 'electionsAb' }],
+    landing: '/record/alberta',
+    frequency: 'P1Y',
+    keywords: ['Alberta', 'Canada', 'referendum', '2026', 'separation', 'electoral divisions', 'election results', 'open data'],
   },
   {
     name: 'Renewable fresh water, Canada and the United States',

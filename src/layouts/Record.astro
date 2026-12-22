@@ -129,7 +129,8 @@ const { title, pageTitle, description, path, schema, label, heading, caption, og
      width grows past 66rem, raise this with it; until then the region's
      sideways scroll is the fallback, not a failure. */
   @container (max-width: 66rem) {
-    .rec .ledger, .rec .ledger tbody { display: block; }
+    /* The caption too: inside a display:block table it shrinks to its longest word. */
+    .rec .ledger, .rec .ledger tbody, .rec .ledger caption { display: block; }
     .rec .ledger thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* 4px on top, not 16: the first line holds a 44px link whose own box
        already stands 11px clear of its text. */

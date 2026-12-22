@@ -10,6 +10,7 @@
  *   World Bank         indicator    → Canada and the US, latest value, JSON
  *   ECCC               hydrometric-realtime → the OGC API collection
  *   OpenParliament     votes/45-1   → every recorded division of that session
+ *   Elections Alberta  referendum/202610 → the official count by division
  *
  * Returns null for anything it does not recognise; the ID then renders as
  * plain text rather than a link to nowhere.
@@ -20,5 +21,6 @@ export function upstream(id: string): string | null {
   if (/^ER\.H2O\./.test(id)) return `https://api.worldbank.org/v2/country/CAN;USA/indicator/${id}?format=json&mrv=1`;
   if (id === 'hydrometric-realtime') return 'https://api.weather.gc.ca/collections/hydrometric-realtime';
   if (/^votes\/\d+-\d+$/.test(id)) return `https://openparliament.ca/${id}/`;
+  if (/^referendum\/\d+$/.test(id)) return `https://officialresults.elections.ab.ca/orEDResultsReferendum2026.cfm?EventId=${id.slice(11)}`;
   return null;
 }

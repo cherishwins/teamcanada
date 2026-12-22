@@ -216,7 +216,7 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   its description and its standfirst; the layout prints the date.
 - `src/lib/support.ts` — the processor-free support rail (see below).
 - `src/lib/schema.ts` — Article markup for the reads, **Dataset markup for the
-  six public endpoints**. The site redistributes government figures under CC0;
+  seven public endpoints**. The site redistributes government figures under CC0;
   Dataset markup is how that becomes findable as data rather than as six
   anonymous JSON URLs, which is the discovery channel that actually fits a site
   whose only asset is checkability. Each dataset carries a `short` blurb and
@@ -252,6 +252,11 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   on `/` and `/record`), `src/data/record/bills-45-1.json` (Parliament's own
   summary of each bill voted on at second reading) and
   `tools/record/bills.cjs`, which writes it. See "Take your seat" below.
+- **Alberta chose Canada** (22 December 2026) — `src/pages/record/alberta.astro`,
+  `src/lib/alberta.ts` (the one copy of its arithmetic), the official count in
+  `src/data/record/alberta-2026.json`, `tools/record/alberta.cjs`, which
+  writes it, and `src/pages/api/alberta.json.ts` (prerendered; CORS from
+  `vercel.json`). See "Alberta" below.
 - `notes/canadian-whey-business-plan.md` — the plan behind Paper No. 05,
   kept unpublished with a header listing the ten of its claims that are
   wrong as written; `notes/under-the-shield-research-brief.md` is the same
@@ -393,6 +398,11 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   with scripts off. The screenshots are the job's `engines` artifact, kept 14
   days: **look at them after any visual change**, it is the only place an
   iPhone can be seen from here. `ENGINES=chromium` runs what the sandbox has.
+  **A red here is not a flake until it is explained.** `/record/seat` shuffles
+  its bills, so a run sees a different paper each time; one device in one run
+  said the result of a vote was hidden, and it was a real fault (a quick tap
+  during the glide to the next bill, 6 of 14 on a small phone). It was found
+  by voting on every bill, then by tapping fast, not by running CI again.
 - `tools/check-sitemap.cjs` — the sitemap and the pages' robots meta must
   agree (every `.html` the build writes, not only `index.html`: `404.html`
   answered 200 at its own filename, indexable, until the generic `.html`
@@ -611,6 +621,11 @@ on a page built days earlier. What holds it now:
   Proven by swapping the rule's source: `/(.*)` sending `none` fails with
   138 violations (the first version passed it with 0), `/og/(.*)` with 41,
   `/api/(.*)` 11, `/(.*)\.xml` 8, `/(.*)\.txt` 3, a single read 6.
+- **The owner lets a session merge its own PRs once every check is green**
+  (22 December 2026: "you can just merge"). The PR still gets opened, it is
+  the record. Leave it for them when they say so, or when they are working on
+  the same code at the same time. After a merge, read the checks on `main`
+  too: the engines job failed there minutes after passing on the PR.
 - Develop on a branch → draft PR → merge to `main`. The one exception is
   `record[bot]`, which commits a new snapshot straight to `main` after the
   build passes — see "The record".
@@ -960,7 +975,7 @@ Everything is CC0 and the site is built to be repeated, not protected.
   card, so when only the shapes change, keep the new shapes and restore the
   rest, as with the share cards.
 - Structured data: WebSite on every page, Article on each read, **Dataset on the
-  six public endpoints** so the figures are findable as data.
+  seven public endpoints** so the figures are findable as data.
 
 ## Performance — measured, not assumed
 A phone-width cold load, per page: **7–11 requests, 81–120 kB gzipped, ~2 kB of
@@ -992,7 +1007,7 @@ break-even is under one extra page on bytes alone, before counting the 730 ms
 that only the first load ever pays. **Re-measure before changing this back**, and
 re-check the premise as well as the numbers — that is what was wrong last time.
 
-## The site — 31 indexable pages, all shipped
+## The site — 32 indexable pages, all shipped
 ```
 I   · TEMPER    /         Character. Water, Gander, Kandahar.   live gauges
 II  · THE HAND  /hand     What Canada holds.                    live figures
@@ -1005,6 +1020,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
   /record/divisions  every recorded division, every party's position
   /record/seat       Take your seat: vote on real bills, the House divides around you
   /record/members    every member, party-line rate, every break
+  /record/alberta    Alberta chose Canada: the 2026 referendum, every division
 /sources     The receipts                every figure, source, period, endpoint
 /fr          La trempe du Nord           BROUILLON, noindex, Act I only
 /offline     Service-worker fallback     noindex, OUT of the sitemap
@@ -1637,8 +1653,27 @@ and the reader is the one red square. Rules that must hold:
   without the bills file rather than wait for it. A new session needs a new
   bills file as well as a new snapshot.
 
-**Next, in order:** the Alberta referendum tracker; then BC, and nothing BC-provincial ships during the
-campaign without Elections BC's answer on third-party status.
+**Alberta** (`/record/alberta`) was the tracker the owner approved in
+September; the vote was held on 19 October 2026, so it shipped as the count.
+Rules that must hold:
+- **The question was not "stay or leave".** Option 2 was to start the legal
+  process toward a binding vote. Every label says "remain" and "start the
+  process"; never write that 25% voted to leave.
+- **It is drawn as voters, never as a map.** A column is as wide as its vote
+  and as tall as its share; stacked on a phone, the height of each field
+  follows its votes instead, so equal area is equal voters at every width.
+- **Turnout is 67.44%, not 70.4%.** Elections Alberta corrected its own first
+  figure to count voting-day registrations; Wikipedia and most coverage still
+  carry the old one. The 22,119,968 "total votes cast" on its summary is
+  all ten questions' ballots added together, so quote Question 10's.
+- **No gloating, and no adjective for the 520,233.** They are neighbours.
+- The ten questions are printed in the government's own words. `alberta.ts`
+  fails the build if a column stops summing to its total, or if a claim the
+  page makes in words stops being true.
+
+**Next:** BC. The rule was that nothing BC-provincial ships during the
+campaign without Elections BC's answer on third-party status; BC has since
+voted, so ask the owner whether that still holds before starting.
 
 ## Sister projects (separate repos, do not merge in)
 - **x402-facilitator** — USDC/Base payments. Real work, zero relation to this
