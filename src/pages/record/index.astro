@@ -68,7 +68,7 @@ const key = r.parties.map((p) => (party(p) ? `${party(p).name} (${party(p).abbr}
       <div class="nt-prose">
         <p>
           A party's position on a division is the majority of the ballots its members cast. A member's
-          party-line rate is the share of their own ballots that matched it. On {S.anyPartySplit10 === 0 ? 'no division' : `${S.anyPartySplit10} divisions`} in this
+          party-line rate is the share of their own ballots that matched it. On {S.anyPartySplit10 === 0 ? 'no division' : S.anyPartySplit10 === 1 ? 'only one division' : `only ${S.anyPartySplit10} divisions`} in this
           Parliament did any party split by ten per cent or more, so the comparison that carries
           information is between parties, and that is the one the next table makes.
         </p>
