@@ -8,6 +8,7 @@ import { upstream } from '../lib/upstream';
 import { datasetSchema, DATASETS } from '../lib/schema';
 import { FIXED_FIGURES } from '../lib/figures';
 import { compute } from '../lib/record';
+import { paper } from '../lib/seat';
 
 /**
  * The receipts page.
@@ -115,6 +116,9 @@ const COUNTED: Row[] = [
   { figure: 'Party-line rate, all rated members', value: pct(rec.summary.partyLine),
     source: 'Counted from the ballots; method on /record', period: `${rec.first} to ${rec.last}`, live: false,
     note: 'A party\'s position on a division is the majority of the ballots its members cast; a member\'s rate is the share of their own that matched it. Paired and "didn\'t vote" are never a position.' },
+  { figure: 'Bills on the paper at /record/seat', value: String(paper(rec).questions.length),
+    source: 'Parliament of Canada, the summary printed in each bill; chosen by the rule on /record/seat', period: `${rec.first} to ${rec.last}`, live: false,
+    note: 'Every second-reading vote where two parties\' benches stood on opposite sides and the bill\'s own summary is short enough to read first. The votes left out are listed there with the reason.' },
 ];
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 

@@ -21,6 +21,13 @@ const loadTs = require('./load-ts.cjs');
 const record = require('./record/load.cjs')();
 // The year in the House, cut from the same snapshot by the same compute().
 const y2026 = (() => { const { compute, inYear } = loadTs('record'); return compute(inYear(2026)); })();
+// The closest vote of the session, drawn with the geometry /record/seat uses.
+const seatArt = (() => {
+  const { benchesOf } = loadTs('seat'), { plan } = loadTs('chamber');
+  const p = plan(benchesOf(record.divisions.find((d) => d.n === record.summary.closest[0]), record), 560, 330, true);
+  const sq = (s) => `<rect x="${s.x}" y="${s.y}" width="${p.size}" height="${p.size}" ${s.side === 'A' ? 'fill="none" stroke="#848484"' : 'fill="#fff"'}/>`;
+  return `<svg style="position:absolute;right:68px;top:128px;z-index:2" width="560" height="330" viewBox="0 0 560 330">${p.slots.map(sq).join('')}<rect x="${p.you.x}" y="${p.you.y}" width="${p.you.size}" height="${p.you.size}" fill="#C8102E"/></svg>`;
+})();
 const { getWater, getTrade, getProvinces, tradeLead, tradeName } = loadTs('sources');
 const { bill, big } = loadTs('calculator');
 const { C5_RETAINED_GDP, N_RESORPTION, TAILINGS_SECURED_PCT, TAILINGS_SECURITY, WHEY_SURTAX, MERX_NATIONAL } = loadTs('figures');
@@ -67,6 +74,9 @@ async function buildCards(){
  {slug:'record',    label:'The record', title:'How they\nactually voted',
   line:'Every division. Every ballot. Counted, not characterised.',
   stat:`${(record.summary.partyLine*100).toFixed(1)}%`, statk:`party-line, ${record.summary.divisions} divisions to ${cpDate(record.last)}`},
+ {slug:'seat',      label:'The record · your seat', title:'Take\nyour seat', art:seatArt,
+  line:'Real bills. Vote, and watch the House divide around you.', stat:'Yea or Nay', statk:'how would you have voted?',
+  alt:'Northern Temper share card, black: \u201cTake your seat\u201d. The House of Commons divided to two sides, one white square for each member and one red square for you. Real bills. Vote, and watch the House divide around you.'},
  // The sum of every read's counted length (check-figures holds each to its article).
  {slug:'read',      label:'The reads', title:"Read the\nhomework",
   line:'Every claim, laid out in full, with sources.', stat:words, statk:'words, sourced'},
@@ -170,7 +180,7 @@ h1{font-family:'Oswald';font-weight:700;font-size:${px(c.title.length>26?76:92)}
 .sk{font-family:'Oswald';font-weight:600;font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:#9A9A9A;margin-top:12px}
 .url{font-family:'Oswald';font-weight:600;font-size:17px;letter-spacing:.28em;text-transform:uppercase;color:#9A9A9A}
 </style>
-<div class="aurora"></div><div class="grain"></div>
+<div class="aurora"></div><div class="grain"></div>${c.art || ''}
 <div class="wrap">
   <div class="lbl">${c.label}</div>
   <div class="rule"></div>

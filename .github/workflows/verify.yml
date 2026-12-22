@@ -114,6 +114,41 @@ jobs:
           path: .vercel/output/static
           retention-days: 3
 
+  # Every iPhone browser is WebKit and Firefox is its own engine; the sweep
+  # above is Chromium. This plays the site in all three on twelve devices, from a
+  # 320px iPhone SE to a desktop, and keeps the screenshots so a person can
+  # look. A separate job, so it costs no waiting: it runs beside the sweep.
+  engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright and its three browsers
+        run: |
+          npm i --no-save playwright@1.66.1
+          npx playwright install --with-deps chromium firefox webkit
+
+      - run: npm run build
+
+      - name: Play the site in Safari, Firefox and Chrome
+        run: node tools/check-engines.cjs
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engines
+          path: engines
+          retention-days: 14
+
   # The same build with every upstream down. Pages are prerendered from StatCan,
   # the Bank of Canada, the World Bank and ECCC, and a figure never renders
   # blank: each falls back and says so. That has to hold for the BUILD as well,

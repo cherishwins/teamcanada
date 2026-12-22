@@ -2,7 +2,9 @@
 import Record from '../../layouts/Record.astro';
 import Share from '../../components/Share.astro';
 import Stat from '../../components/Stat.astro';
+import Division from '../../components/Division.astro';
 import { compute, PARTY_NAMES } from '../../lib/record';
+import { paper, benchesOf } from '../../lib/seat';
 import { datasetSchema, DATASETS } from '../../lib/schema';
 
 /**
@@ -28,6 +30,9 @@ const pct = (x: number | null) => (x === null ? '—' : `${(x * 100).toFixed(1)}
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' });
 const ordinal = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] ?? 'th'}`;
 const parl = `${ordinal(r.parliament)} Parliament`;
+const asked = paper(r).questions.length;
+/* The closest division of the session, drawn. */
+const tight = r.divisions.find((d) => d.n === S.closest[0])!;
 
 const description =
   `Every recorded division of the ${parl} of Canada, every member's ballot, counted: ` +
@@ -51,6 +56,26 @@ const key = r.parties.map((p) => (party(p) ? `${party(p).name} (${party(p).abbr}
   <p slot="lede" class="nt-lede">
     Every recorded division of the {parl}. Every member's ballot. Counted, not characterised.
   </p>
+
+  <!-- ===== your seat ===== -->
+  <section class="take">
+    <div class="nt-wrap two">
+      <div>
+        <div class="nt-label">Your seat</div>
+        <hr class="nt-rule" />
+        <h2 class="nt-display md">How would you have voted?</h2>
+        <p>
+          {asked} bills the House has voted on, in Parliament's own words. Say Yea or Nay, watch the members divide
+          around you, and see which benches, and which MP, you were standing with.
+        </p>
+        <a class="nt-go" href="/record/seat">Take your seat</a>
+      </div>
+      <figure>
+        <Division benches={benchesOf(tight, r)} label={`Division No. ${tight.n}, ${tight.yea} Yea to ${tight.nay} Nay, drawn with one square for each member`} />
+        <figcaption class="nt-caption">The closest vote of the session: No. {tight.n}, {day(tight.date)}, {tight.yea} to {tight.nay}. Every square is a member; the outlined ones did not vote.</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <!-- ===== the House in numbers ===== -->
   <section class="nt-light">

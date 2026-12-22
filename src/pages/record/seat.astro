@@ -1,0 +1,530 @@
+---
+import Record from '../../layouts/Record.astro';
+import Share from '../../components/Share.astro';
+import { compute, PARTY_NAMES } from '../../lib/record';
+import { paper, abbr, MAX_WORDS } from '../../lib/seat';
+import { pack } from '../../lib/chamber';
+
+/**
+ * Take your seat. The reader votes on bills the House has voted on, and the
+ * House divides around them: every member who voted walks to the Yea or the
+ * Nay side, by party, with the reader as the one red square.
+ *
+ * What keeps it on the record's side of the line:
+ *   - The questions are chosen by a rule (lib/seat.ts) and every vote the rule
+ *     left out is listed with the reason.
+ *   - Their words are Parliament's own summaries, whole. Short titles ("Clean
+ *     Coasts Act") are written to persuade, so they wait until after the vote,
+ *     as do the sponsor and the count.
+ *   - The order is shuffled on each visit, so nobody's first five questions
+ *     are ours.
+ *   - The answer is a count of matching votes. No spectrum, no quadrant, no
+ *     advice.
+ *   - Votes live in this page's memory. Nothing is stored and nothing is sent.
+ *
+ * Without a script the page is the whole paper in date order: read, decide,
+ * open the count. With one, the same markup is dealt out a question at a time.
+ * No figure is in the script: ballots ride on data attributes, because the
+ * record moves and a script's bytes should not.
+ */
+const r = compute();
+const { questions: Q, leftOut, second, benches } = paper(r);
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+const name = (p: string) => PARTY_NAMES[p]?.name ?? p;
+/** abbreviation -> full name, for the count under each question */
+const full = Object.fromEntries(Object.values(PARTY_NAMES).map((x) => [x.abbr, x.name]));
+const fmt = new Intl.NumberFormat('en-CA');
+
+/* Everyone who holds a seat today, with their ballot on each question in order. */
+const PROVINCES: Array<[string, string]> = [
+  ['BC', 'British Columbia'], ['AB', 'Alberta'], ['SK', 'Saskatchewan'], ['MB', 'Manitoba'], ['ON', 'Ontario'], ['QC', 'Quebec'],
+  ['NB', 'New Brunswick'], ['NS', 'Nova Scotia'], ['PE', 'Prince Edward Island'], ['NL', 'Newfoundland and Labrador'],
+  ['YT', 'Yukon'], ['NT', 'Northwest Territories'], ['NU', 'Nunavut'],
+];
+const asked = Q.map((q) => r.divisions.find((d) => d.n === q.n)!);
+const sitting = r.members.map((m, i) => ({ m, i })).filter(({ m }) => !m.left && m.riding);
+const byProvince = PROVINCES.map(([code, label]) => ({
+  label, rows: sitting.filter(({ m }) => m.province === code).sort((a, b) => a.m.riding!.localeCompare(b.m.riding!, 'en-CA')),
+})).filter((g) => g.rows.length);
+const listed = byProvince.reduce((t, g) => t + g.rows.length, 0);
+if (listed !== sitting.length) throw new Error(`seat: ${sitting.length} sitting members but ${listed} fall under a known province`);
+/** Their own ballot on each question, whichever party they sat for that day. */
+const ballots = (i: number) => asked.map((d) => d.ballots[i] ?? '-').join('');
+
+const description =
+  `Vote on ${Q.length} real bills in Parliament's own words, then watch the House divide around you. ` +
+  'See which benches you sat with, and how often your own MP voted as you did.';
+---
+<Record
+  title="Take your seat in the House" pageTitle="Take your seat" description={description} path="/record/seat" ogImage="/og/seat.png"
+  label="The record · your seat" heading="Take <br>your seat."
+  caption={`${Q.length} bills · in Parliament's words · counted against the House of Commons record`}
+>
+  <p slot="lede" class="nt-lede wide">
+    When the House of Commons votes, it divides: the Yeas to one side, the Nays to the other. Here are
+    bills it has voted on. Say how you would have voted, and see who you would have been standing beside.
+  </p>
+
+  <section class="room" id="room" aria-label="The chamber">
+    <div class="nt-wrap floor">
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="tally"><span id="ty"></span><span id="tn"></span></div>
+        <canvas id="house" data-seated={pack(benches)}></canvas>
+      </div>
+
+      <div class="panel" id="panel">
+        <p class="noscript-only paper-note">Read each bill, decide, then open the count.</p>
+        <p class="nt-caption script-only" id="where">Question 1 of {Q.length}</p>
+        {Q.map((q, i) => (
+          <article class:list={['q', { on: i === 0 }]} data-i={i} data-benches={pack(q.benches)}>
+            <h2 class="qt" tabindex="-1"><span class="qb">Bill {q.bill}</span>{' '}{q.title}</h2>
+            <div class="sum">
+              {q.summary.map((b) => (b.l ? <p class="item"><span>{b.l}</span>{' '}{b.t}</p> : <p>{b.t}</p>))}
+            </div>
+            <p class="src">Parliament's own summary, whole. <a href={q.text}>Read the bill</a></p>
+            <details class="count">
+              <summary>How the House voted</summary>
+              <p class="mine" tabindex="-1" hidden></p>
+              <p>
+                <strong>{q.result === 'Passed' ? 'Passed' : q.result === 'Failed' ? 'Defeated' : q.result}, {q.yea} to {q.nay}</strong>, on {day(q.date)}.
+                {' '}{q.sponsor ? `Brought to the House by ${q.sponsor.name}${q.sponsor.party ? ` (${q.sponsor.party})` : ''}.` : 'The bill came from the Senate.'}
+                {' '}{q.short && `Its short title is "${q.short}".`}
+              </p>
+              <table>
+                <thead><tr><th scope="col">Bench</th>{' '}<th scope="col">Yea</th>{' '}<th scope="col">Nay</th>{' '}<th scope="col">Did not vote</th></tr></thead>
+                <tbody>{q.benches.map((b) => <tr><th scope="row">{full[b.p] ? <abbr title={full[b.p]}>{b.p}</abbr> : 'Independent'}</th>{' '}<td>{b.y}</td>{' '}<td>{b.n}</td>{' '}<td>{b.a}</td></tr>)}</tbody>
+              </table>
+              <p class="src"><a href={q.official}>Division No. {q.n} at the House of Commons</a></p>
+            </details>
+          </article>
+        ))}
+
+        <div class="result" id="result" hidden>
+          <h2 class="nt-display sm" id="verdict" tabindex="-1">Your count</h2>
+          <p id="house-line"></p>
+          <table class="with">
+            <caption>Of the votes you cast, how many matched each bench's majority.</caption>
+            <thead><tr><th scope="col">Bench</th>{' '}<th scope="col">With you</th></tr></thead>
+            <tbody id="with">
+              {r.parties.map((p) => <tr data-p={abbr(p)}><th scope="row">{name(p)}</th>{' '}<td><span class="v"></span><span class="b"></span></td></tr>)}
+            </tbody>
+          </table>
+
+          <div class="mp">
+            <label for="mp">Now find your own member</label>
+            <select id="mp">
+              <option value="">Choose a riding</option>
+              {byProvince.map((g) => (
+                <optgroup label={g.label}>
+                  {g.rows.map(({ m, i }) => <option value={ballots(i)} data-p={abbr(m.party)}>{m.riding} · {m.name}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <p id="mp-line" role="status"></p>
+          </div>
+
+          <div class="keep">
+            <button type="button" id="send" hidden>Share the picture</button>
+            <button type="button" id="save">Save the picture</button>
+            <button type="button" id="again" class="quiet">Start again</button>
+          </div>
+          <p class="src">
+            This counts votes. It does not weigh them, and it cannot say why you or anyone else voted that way.
+            Your votes were never stored or sent. Close this page and they are gone.
+          </p>
+        </div>
+      </div>
+
+      <div class="bar script-only" id="bar">
+        <div class="ask">
+          <button type="button" data-vote="Y">Yea</button>
+          <button type="button" data-vote="N">Nay</button>
+          <button type="button" data-vote="A" class="quiet">Sit it out</button>
+        </div>
+        <div class="then" hidden>
+          <button type="button" id="next">Next bill</button>
+          <button type="button" id="tally" class="quiet" hidden>Count my votes</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-light">
+    <div class="nt-wrap">
+      <div class="nt-label">How the paper was set</div>
+      <hr class="nt-rule" />
+      <h2 class="nt-display md" style="max-width:20ch;">A rule chose these bills. Here is the rule.</h2>
+      <div class="nt-prose">
+        <p>
+          A vote is on the paper if it passes three tests. It was second reading, where the House decides whether it
+          supports the idea of a bill. At least two parties' benches stood on opposite sides, because a unanimous vote
+          cannot tell you where you sit. And Parliament's own summary of the bill runs to {MAX_WORDS} words or fewer, so
+          you can read all of it before you decide.
+        </p>
+        <p>
+          The House has held {second.length} second-reading votes this session. {Q.length} pass. The last test leaves out the
+          longest bills, and those are mostly the government's, so most of what is here was brought by individual members.
+          The other {leftOut.length} are listed below with the test each one failed.
+        </p>
+        <p>
+          The order is shuffled every time. The sponsor, the short title and the count stay hidden until you have voted.
+          Each bench's position is the majority of the ballots its members cast that day, the same count as
+          {' '}<a href="/record">the rest of the record</a>, and members are drawn with the party they sat for on the day.
+        </p>
+      </div>
+      <details class="left">
+        <summary>The {leftOut.length} votes left out, and why</summary>
+        <ul>{leftOut.map((x) => <li><a href={`/record/divisions#v${x.n}`}>No.&nbsp;{x.n}, Bill {x.bill}</a>, {x.title}. <em>{x.why}.</em></li>)}</ul>
+      </details>
+    </div>
+  </section>
+
+  <Share quote={`The House of Commons voted on these ${Q.length} bills. How would you have voted? Take your seat and watch all ${fmt.format(sitting.length)} members divide around you.`} />
+</Record>
+
+<style is:global>
+  /* Global under .room, like the ledgers, so 22 questions do not each carry a scope attribute. */
+  .rec .nt-lede.wide { max-width: 34ch; }
+  /* The chamber shows at the foot of the first screen, so nobody has to guess it is there. */
+  .rec .open:has(.wide) { padding-block: clamp(40px, 9vh, 110px) clamp(20px, 4vh, 48px); }
+  @media (min-width: 820px) {
+    /* One line and a wide lede, so the first question and the chamber share the first screen. */
+    .rec .open:has(.wide) { padding-top: clamp(28px, 5vh, 64px); }
+    .rec .open:has(.wide) h1 br { display: none; }
+    .rec .nt-lede.wide { max-width: 62ch; font-size: clamp(18px, 1.5vw, 24px); }
+  }
+  .room { padding-block: 0 clamp(60px, 9vh, 120px); --nav: 84px; overflow-anchor: none; }
+  .room .noscript-only { display: block; }
+  .room .script-only, .room .stage { display: none; }
+  .room .paper-note { color: var(--text-muted); margin-bottom: var(--space-4); }
+
+  .room .q { padding-block: var(--space-4); border-top: var(--border-hair) solid var(--border-hairline); }
+  .room .qt { font-family: var(--font-display); font-weight: var(--fw-label); font-size: clamp(22px, 2.3vw, 32px); line-height: 1.16; text-wrap: balance; }
+  /* Focus is sent to these so a screen reader hears what changed; nothing to operate, so no ring. */
+  .room .qt:focus, .room .mine:focus, .room #verdict:focus { outline: none; }
+  /* Party names carry accents, which the display leading prints into the line above. */
+  .room #verdict { line-height: 1.12; }
+  .room .qb { display: block; margin-bottom: 8px; font-size: var(--type-label); letter-spacing: var(--ls-key); text-transform: uppercase; color: var(--text-accent); line-height: 1.6; }
+  .room .sum { margin-top: var(--space-2); color: var(--nt-n-220); }
+  .room .sum p { margin-bottom: 10px; }
+  .room .item { padding-left: 2.1em; text-indent: -2.1em; }
+  .room .item span { display: inline-block; min-width: 2.1em; text-indent: 0; }
+  .room .src { font-size: var(--type-body-sm); color: var(--text-muted); margin-top: var(--space-2); }
+  .room .src a { color: inherit; text-underline-offset: 3px; }
+  .room .src a:hover { color: var(--nt-white); }
+  .room .count { margin-top: var(--space-2); }
+  .room summary, .rec .left summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-family: var(--font-display); font-weight: var(--fw-label); font-size: var(--type-label); letter-spacing: var(--ls-key); text-transform: uppercase; }
+  .room summary::before, .rec .left summary::before { content: "+"; width: 1.3em; color: var(--text-accent); }
+  .room [open] > summary::before, .rec .left[open] > summary::before { content: "\2212"; }
+  .room summary::-webkit-details-marker, .rec .left summary::-webkit-details-marker { display: none; }
+  .room .mine { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: var(--nt-white); }
+  .room table { max-width: 32rem; margin-top: var(--space-2); }
+  .room td { font-variant-numeric: tabular-nums; }
+  .room .count th, .room .count td { padding-inline: 0 12px; }
+
+  .room button {
+    flex: 1 1 0; min-height: 56px; padding: 10px 18px; cursor: pointer; border-radius: var(--radius);
+    background: var(--nt-white); color: var(--nt-black); border: 1px solid var(--nt-white);
+    font-family: var(--font-display); font-weight: var(--fw-display); font-size: 20px; letter-spacing: .04em; text-transform: uppercase;
+    transition: background .18s var(--ease), color .18s var(--ease); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .room button.quiet { background: transparent; color: var(--nt-white); border-color: var(--nt-n-440); font-size: 14px; font-weight: var(--fw-label); }
+  .room button:active { background: var(--nt-red); border-color: var(--nt-red); color: var(--nt-white); }
+  @media (hover: hover) { .room button:hover { background: var(--nt-red); border-color: var(--nt-red); color: var(--nt-white); } }
+  .room .ask, .room .then, .room .keep { display: flex; gap: 10px; }
+  .room .ask[hidden], .room .then[hidden], .room .keep [hidden] { display: none; }
+
+  .room .with .b { display: block; height: 8px; margin-top: 6px; background: var(--data-primary); transition: width .7s var(--ease); }
+  .room .with td { width: 52%; }
+  .room .with th { padding-left: 0; }
+  .room .with tbody th { font-family: var(--font-body); font-weight: var(--fw-body-medium); font-size: var(--type-body-sm); letter-spacing: 0; text-transform: none; padding-left: 0; }
+  .room #house-line { margin-top: var(--space-2); }
+  .room .mp { margin-block: var(--space-4); }
+  .room .mp label { display: block; font-family: var(--font-display); font-weight: var(--fw-label); font-size: 20px; text-transform: uppercase; }
+  /* 16px at least: iOS zooms the page into any smaller field it focuses. */
+  .room select { width: 100%; max-width: 32rem; min-height: 52px; margin-top: 10px; padding: 10px 14px; font: inherit; font-size: max(16px, 1em); background: var(--nt-n-900); color: var(--nt-white); border: 1px solid var(--nt-n-440); border-radius: var(--radius);
+    /* Safari draws its own glossy menu unless told not to; the arrow is ours, everywhere. */
+    -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+  .room #mp-line { margin-top: var(--space-2); min-height: 3.3em; }
+  .room .keep { flex-wrap: wrap; max-width: 32rem; }
+  .room .keep button { flex-basis: 9rem; font-size: 16px; }
+
+  .rec .left { margin-top: var(--space-4); }
+  .rec .left ul { list-style: none; max-width: 76ch; }
+  .rec .left li { padding-block: 10px; border-bottom: var(--border-hair) solid var(--border-hairline); font-size: var(--type-body-sm); }
+  .rec .left a { text-underline-offset: 3px; }
+  .rec .left em { font-style: normal; font-weight: var(--fw-body-strong); }
+
+  /* ---------- dealt a question at a time ----------
+     Keyed on scripting being available, not on the script having run, so the
+     22 questions never flash up and collapse. An engine too old to know the
+     query shows the list until the script adds .run. */
+  @media (scripting: enabled) {
+    .room .q:not(.on), .room .noscript-only, .room .q > .count { display: none; }
+    .room .script-only, .room .stage { display: block; }
+  }
+  .room.run .q:not(.on), .room.run .noscript-only, .room.run .q > .count, .room.run.done .q, .room.run.done .bar, .room.run.done #where { display: none; }
+  .room.run .script-only, .room.run .stage, .room.run .q.voted > .count { display: block; }
+  .room.run .q.voted .count > summary, .room.run .q.voted .sum, .room.run .q.voted > .src { display: none; }
+  .room.run .q { border-top: 0; padding-block: 0 var(--space-3); }
+  .room #where { padding-block: var(--space-2) var(--space-1); }
+
+  /* The House stays in view while the reader reads: under the nav on a phone,
+     beside the question where there is room. */
+  .room .stage { position: sticky; top: var(--nav); z-index: 3; background: var(--nt-black); margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter) 8px; border-bottom: var(--border-hair) solid var(--border-hairline); }
+  .room canvas { display: block; width: 100%; height: 250px; height: clamp(170px, 31svh, 330px); }
+  .room .tally { display: flex; justify-content: space-between; min-height: 30px; font-family: var(--font-display); font-weight: var(--fw-display); font-size: 22px; line-height: 30px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .room .panel { scroll-margin-top: calc(31svh + 60px); }
+  .room .result { padding-top: var(--space-2); }
+  /* The buttons ride the foot of the screen once the question has arrived, not before it. */
+  .room.near .bar { position: sticky; bottom: 0; }
+  .room .bar { z-index: 3; margin-inline: calc(-1 * var(--gutter)); padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: var(--nt-black); border-top: var(--border-hair) solid var(--border-hairline); }
+
+  @media (max-height: 700px) and (max-width: 819px) { .room canvas { height: max(165px, 29svh); } .room .panel { scroll-margin-top: calc(29svh + 60px); } }
+  /* Side by side where there is width for it, a phone on its side included. */
+  @media (min-width: 820px), (min-width: 560px) and (max-height: 540px) {
+    .room.run .floor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(36px, 5vw, 80px); }
+    .room .stage { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; padding: 0; border: 0; }
+    .room .panel { grid-column: 1; grid-row: 1; scroll-margin-top: 0; }
+    .room .bar { grid-column: 1; grid-row: 2; align-self: start; margin: 0; padding: var(--space-2) 0; border: 0; }
+    .room canvas { height: clamp(180px, calc(100svh - 170px), 620px); }
+    .room .tally { font-size: 34px; min-height: 48px; line-height: 40px; }
+  }
+  @media (min-width: 560px) and (max-height: 540px) {
+    .room button { min-height: 46px; padding-inline: 10px; }
+    .room .bar { padding-block: 8px; }
+    .room .qt { font-size: 20px; }
+    .room #where { padding-block: 8px 0; }
+  }
+  @media (min-width: 820px) and (min-height: 560px) { .room.run .floor { min-height: 620px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes seat-in { from { opacity: 0; transform: translateY(10px); } }
+    .room.run .q.on, .room.run .result { animation: seat-in .45s var(--ease); }
+  }
+  @media (forced-colors: active) { .room .with .b { background: CanvasText; } }
+  @media print {
+    .room .stage, .room .bar, .room .result, .room #where { display: none !important; }
+    .room .q, .room .q > .count { display: block !important; }
+  }
+</style>
+
+<script>
+  import { plan, unpack, stood, compare, type Bench, type Side } from '../../lib/chamber';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const room = $('room'), panel = $('panel'), where = $('where'), canvas = $<HTMLCanvasElement>('house'), ctx = canvas.getContext('2d');
+  const qs = [...room.querySelectorAll<HTMLElement>('.q')];
+  const ask = room.querySelector<HTMLElement>('.ask')!, then = room.querySelector<HTMLElement>('.then')!;
+  const benches = qs.map((q) => unpack(q.dataset.benches!));
+  const seated = unpack(canvas.dataset.seated!);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const RED = '#C8102E', WHITE = '#FFFFFF', GREY = '#848484', TYPE = 'Oswald, Impact, sans-serif';
+
+  /* ---------- the chamber ---------- */
+  interface Dot { p: string; k: number; x: number; y: number; s: number; fx: number; fy: number; fs: number; tx: number; ty: number; ts: number; wait: number; side: Side; a: number }
+  let dots: Dot[] = [], me = { x: 0, y: 0, s: 0, fx: 0, fy: 0, fs: 0, tx: 0, ty: 0, ts: 0 };
+  let scene: { b: Bench[]; divided: boolean; you: Side } = { b: seated, divided: false, you: 'S' };
+  let labels = plan(seated, 300, 300, false).labels, W = 0, H = 0, began = 0, raf = 0;
+  /** On the last picture: how closely each member matched, by party then rank, and the one the reader looked up. */
+  let shade: Map<string, number[]> | null = null, found: { p: string; k: number } | null = null;
+  const LONG = 1300, ease = (t: number) => 1 - (1 - t) ** 4;
+
+  /** Members move from where they stand to where the scene puts them. A party keeps its own squares; a seat that is new that day appears in place. */
+  function set(next: typeof scene, move: boolean) {
+    scene = next;
+    const to = plan(next.b, W, H, next.divided, next.you);
+    labels = to.labels;
+    const pool = new Map<string, Dot[]>();
+    for (const d of dots) (pool.get(d.p) ?? pool.set(d.p, []).get(d.p)!).push(d);
+    dots = [...to.slots].sort((a, b) => a.k - b.k).map((s) => {
+      const was = pool.get(s.p)?.shift();
+      const x = was?.x ?? s.x, y = was?.y ?? s.y;
+      return { p: s.p, k: s.k, x, y, s: was?.s ?? to.size, fx: x, fy: y, fs: was?.s ?? to.size, tx: s.x, ty: s.y, ts: to.size, side: s.side, a: 1, wait: Math.random() * 0.3 };
+    });
+    const y = to.you;
+    me = { x: me.s ? me.x : y.x, y: me.s ? me.y : y.y, s: me.s || y.size, fx: me.s ? me.x : y.x, fy: me.s ? me.y : y.y, fs: me.s || y.size, tx: y.x, ty: y.y, ts: y.size };
+    cancelAnimationFrame(raf);
+    began = move && !still.matches ? performance.now() : -1e9;
+    frame(performance.now());
+  }
+
+  function frame(now: number) {
+    const t = Math.min(1, (now - began) / LONG);
+    for (const d of dots) {
+      const u = Math.max(0, Math.min(1, (t - d.wait) / 0.7));
+      // Across the floor first, then into line: people file out, they do not fly.
+      d.x = d.fx + (d.tx - d.fx) * ease(u); d.y = d.fy + (d.ty - d.fy) * u * u * (3 - 2 * u); d.s = d.fs + (d.ts - d.fs) * u;
+    }
+    const u = ease(t);
+    me.x = me.fx + (me.tx - me.fx) * u; me.y = me.fy + (me.ty - me.fy) * u; me.s = me.fs + (me.ts - me.fs) * u;
+    if (ctx) { ctx.clearRect(0, 0, W, H); paint(ctx, t); }
+    const y = scene.b.reduce((n, b) => n + b.y, 0), n = scene.b.reduce((m, b) => m + b.n, 0);
+    $('ty').textContent = scene.divided ? `Yea ${Math.round(y * u)}` : '';
+    $('tn').textContent = scene.divided ? `Nay ${Math.round(n * u)}` : '';
+    if (t < 1) raf = requestAnimationFrame(frame);
+  }
+
+  function paint(c: CanvasRenderingContext2D, t: number) {
+    for (const d of dots) {
+      const share = shade?.get(d.p)?.[d.k];
+      if (d.side === 'A' || share === -1) {
+        c.strokeStyle = GREY; c.lineWidth = 1; c.strokeRect(d.x + 0.5, d.y + 0.5, d.s - 1, d.s - 1);
+      } else {
+        c.globalAlpha = share === undefined ? 1 : 0.14 + 0.86 * share; c.fillStyle = WHITE; c.fillRect(d.x, d.y, d.s, d.s); c.globalAlpha = 1;
+      }
+      if (found && found.p === d.p && found.k === d.k) { c.strokeStyle = RED; c.lineWidth = 3; c.strokeRect(d.x - 2.5, d.y - 2.5, d.s + 5, d.s + 5); }
+    }
+    c.fillStyle = RED; c.fillRect(me.x, me.y, me.s, me.s);
+    c.font = `600 11px ${TYPE}`; c.globalAlpha = Math.max(0, (t - 0.55) / 0.45);
+    c.fillStyle = '#AEAEAE'; c.textBaseline = 'alphabetic';
+    for (const l of labels) { c.textAlign = l.text.startsWith('Did') ? 'center' : l.right ? 'right' : 'left'; c.fillText(l.text.toUpperCase(), l.x, l.y); }
+    c.globalAlpha = 1; c.textAlign = 'center'; c.fillStyle = WHITE; c.fillText('YOU', me.x + me.s / 2, me.y + me.s + 14);
+  }
+
+  /** Match the canvas to its box and the screen's pixels. */
+  function fit() {
+    const r = canvas.getBoundingClientRect(), k = Math.min(3, devicePixelRatio || 1);
+    if (!r.width || !r.height || (Math.round(r.width) === W && Math.round(r.height) === H)) return;
+    W = Math.round(r.width); H = Math.round(r.height);
+    canvas.width = W * k; canvas.height = H * k; ctx?.setTransform(k, 0, 0, k, 0, 0);
+    dots = []; me.s = 0; set(scene, false);
+  }
+
+  /* ---------- the paper ---------- */
+  const names = new Map([...document.querySelectorAll<HTMLElement>('#with tr')].map((r) => [r.dataset.p!, r.querySelector('th')!.textContent!]));
+  const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+  let order: number[] = [], at = 0, mine: string[] = [];
+  const cast = () => mine.filter((v) => v === 'Y' || v === 'N').length;
+
+  /** Move focus to what changed, and scroll only if a reader could not see it: on a phone the chamber covers the top and the buttons the foot. */
+  function settle(el: HTMLElement) {
+    el.focus({ preventScroll: true });
+    const stage = $('stage'), narrow = getComputedStyle(stage.parentElement!).display !== 'grid';
+    const head = document.querySelector<HTMLElement>('.nav')!.offsetHeight + (narrow ? stage.offsetHeight : 0);
+    const foot = innerHeight - $('bar').offsetHeight, r = el.getBoundingClientRect();
+    if (r.top >= head && r.bottom <= foot) return;
+    // The whole question if it fits, else the line itself.
+    let by = panel.getBoundingClientRect().top - head;
+    if (r.bottom - by > foot) by = r.top - head - 16;
+    scrollBy({ top: by, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+
+  function deal(focus = true) {
+    const i = order[at];
+    qs.forEach((q, k) => q.classList.toggle('on', k === i));
+    where.textContent = `Question ${at + 1} of ${qs.length}`;
+    ask.hidden = false; then.hidden = true;
+    set({ b: benches[i].map((b) => ({ p: b.p, y: 0, n: 0, a: b.y + b.n + b.a })), divided: false, you: 'S' }, focus);
+    if (focus) settle(qs[i].querySelector<HTMLElement>('.qt')!);
+  }
+
+  function vote(v: 'Y' | 'N' | 'A') {
+    const i = order[at], q = qs[i];
+    mine[i] = v;
+    const line = q.querySelector<HTMLElement>('.mine')!;
+    const beside = benches[i].filter((b) => stood(b) === v).map((b) => names.get(b.p) ?? b.p);
+    line.textContent = v === 'A' ? 'You sat this one out.'
+      : `You voted ${v === 'Y' ? 'Yea' : 'Nay'}, ${beside.length ? `beside the ${list(beside)}` : 'and no party’s bench stood with you'}.`;
+    line.hidden = false;
+    q.classList.add('voted'); q.querySelector('details')!.open = true;
+    ask.hidden = true; then.hidden = false;
+    const last = at === qs.length - 1;
+    $('next').hidden = last; $('tally').hidden = !last && cast() < 3;
+    $('tally').classList.toggle('quiet', !last);
+    set({ b: benches[i], divided: true, you: v }, true);
+    settle(line);
+  }
+
+  /* ---------- the count ---------- */
+  let picture: Blob | null = null, headline = '', rows: Array<{ p: string; same: number; both: number }> = [];
+  const options = [...document.querySelectorAll<HTMLOptionElement>('#mp option')].filter((o) => o.value);
+
+  function finish() {
+    const votes = mine.join('');
+    rows = [...names.keys()].map((p) => ({ p, ...compare(votes, benches.map((b) => { const x = b.find((y) => y.p === p); return (x && stood(x)) || '-'; }).join('')) }))
+      .sort((a, b) => b.same / (b.both || 1) - a.same / (a.both || 1));
+    const best = rows.filter((r) => r.both && r.same / r.both === rows[0].same / rows[0].both), n = cast();
+    headline = !n ? 'You sat every vote out.' : best.length === rows.length ? 'You sat with every bench equally.' : `You voted most often with the ${list(best.map((r) => names.get(r.p)!))}.`;
+    $('verdict').textContent = headline;
+    const won = benches.filter((b, i) => { const y = b.reduce((t, x) => t + x.y, 0), no = b.reduce((t, x) => t + x.n, 0); return (mine[i] === 'Y' && y > no) || (mine[i] === 'N' && no > y); }).length;
+    $('house-line').textContent = n ? `You cast ${n} ${n === 1 ? 'vote' : 'votes'}. The House decided ${won} of them your way.` : 'The chamber is still here if you change your mind.';
+    const body = $('with');
+    for (const r of rows) {
+      const tr = body.querySelector<HTMLElement>(`[data-p="${r.p}"]`)!;
+      tr.querySelector('.v')!.textContent = `${r.same} of ${r.both}`;
+      tr.querySelector<HTMLElement>('.b')!.style.width = `${r.both ? (100 * r.same) / r.both : 0}%`;
+      body.append(tr);
+    }
+    // Every sitting member, brightest where they matched you most.
+    shade = new Map();
+    for (const o of options) {
+      const { both, same } = compare(votes, o.value), l = shade.get(o.dataset.p!) ?? [];
+      l.push(both ? same / both : -1); shade.set(o.dataset.p!, l);
+    }
+    for (const l of shade.values()) l.sort((a, b) => b - a);
+    room.classList.add('done'); $('result').hidden = false;
+    set({ b: seated, divided: false, you: 'S' }, true);
+    settle($('verdict')); lookup();
+    if (n) draw();
+  }
+
+  function lookup() {
+    const o = $<HTMLSelectElement>('mp').selectedOptions[0], line = $('mp-line');
+    found = null; line.textContent = '';
+    if (o?.value) {
+      const [riding, who] = o.textContent!.trim().split(' · '), { both, same } = compare(mine.join(''), o.value);
+      line.textContent = both ? `${who}, ${riding}, voted as you did on ${same} of the ${both} ${both === 1 ? 'bill' : 'bills'} you both voted on.` : `${who}, ${riding}, cast no vote on the bills you voted on.`;
+      found = { p: o.dataset.p!, k: shade!.get(o.dataset.p!)!.indexOf(both ? same / both : -1) };
+    }
+    if (began < 0 || performance.now() - began > LONG) frame(performance.now());
+  }
+
+  /** The reader's picture, 1080 by 1350, drawn from the same squares. Made ahead of the tap: Safari only opens the share sheet from inside one. */
+  function draw() {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return;
+    c.width = 1080; c.height = 1350;
+    x.fillStyle = '#000'; x.fillRect(0, 0, 1080, 1350);
+    const say = (t: string, px: number, X: number, Y: number, col = WHITE, w = 700, al: CanvasTextAlign = 'left') => { x.font = `${w} ${px}px ${TYPE}`; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); };
+    say('THE HOUSE OF COMMONS DIVIDES', 26, 72, 104, '#D95A6F', 600);
+    x.fillStyle = RED; x.fillRect(72, 128, 72, 6);
+    say('I TOOK', 118, 72, 262); say('MY SEAT.', 118, 72, 376);
+    const p = plan(seated, 936, 420, false), oy = 440;
+    for (const s of p.slots) { const a = shade?.get(s.p)?.[s.k] ?? 0; x.globalAlpha = a < 0 ? 0.08 : 0.14 + 0.86 * a; x.fillStyle = WHITE; x.fillRect(72 + s.x, oy + s.y, p.size, p.size); }
+    x.globalAlpha = 1; x.fillStyle = RED; x.fillRect(72 + p.you.x, oy + p.you.y, p.you.size, p.you.size);
+    for (const l of p.labels) say(l.text.toUpperCase(), 15, 72 + l.x, oy + l.y, '#AEAEAE', 600, l.right ? 'right' : 'left');
+    say('YOU', 15, 72 + p.you.x + p.you.size / 2, oy + p.you.y + p.you.size + 20, WHITE, 600, 'center');
+    say('MY VOTES THAT MATCHED EACH BENCH, ON BILLS THE HOUSE VOTED ON', 20, 72, 912, '#AEAEAE', 600);
+    rows.forEach((r, i) => { const Y = 974 + i * 60; say(names.get(r.p)!.toUpperCase(), 30, 72, Y, WHITE, 600); say(`${r.same} OF ${r.both}`, 34, 1008, Y, WHITE, 700, 'right'); x.fillStyle = '#1C1C1C'; x.fillRect(72, Y + 14, 936, 5); x.fillStyle = '#7A9BB0'; x.fillRect(72, Y + 14, r.both ? (936 * r.same) / r.both : 0, 5); });
+    say('NORTHERNTEMPER.CA/RECORD/SEAT', 26, 72, 1282, '#AEAEAE', 600);
+    c.toBlob((b) => { picture = b; const f = file(); $('send').hidden = !(f && navigator.canShare?.({ files: [f] })); $('save').classList.toggle('quiet', !$('send').hidden); }, 'image/png');
+  }
+  const file = () => picture && new File([picture], 'my-seat-in-the-house.png', { type: 'image/png' });
+
+  function start(first = false) {
+    order = qs.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    mine = qs.map(() => '-'); at = 0; shade = null; found = null; picture = null;
+    qs.forEach((q) => { q.classList.remove('voted'); q.querySelector('details')!.open = false; q.querySelector<HTMLElement>('.mine')!.hidden = true; });
+    room.classList.remove('done'); $('result').hidden = true; $<HTMLSelectElement>('mp').value = '';
+    deal(!first);
+  }
+
+  room.classList.add('run');
+  fit(); start(true);
+  new ResizeObserver(fit).observe(canvas);
+  // "Yea" with no question above it is noise, so the buttons wait for the question to scroll up.
+  new IntersectionObserver(([e]) => room.classList.toggle('near', e.isIntersecting || e.boundingClientRect.top < innerHeight / 2), { rootMargin: '0px 0px -30% 0px' }).observe(where);
+  document.fonts?.load(`600 11px ${TYPE}`).then(() => frame(performance.now()), () => {});
+  ask.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-vote]'); if (b) vote(b.dataset.vote as 'Y'); });
+  $('next').addEventListener('click', () => { at++; deal(); });
+  $('tally').addEventListener('click', finish);
+  $('again').addEventListener('click', () => start());
+  $('mp').addEventListener('change', lookup);
+  $('save').addEventListener('click', () => {
+    if (!picture) return;
+    const a = document.createElement('a'), u = URL.createObjectURL(picture);
+    a.href = u; a.download = 'my-seat-in-the-house.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10_000);
+  });
+  $('send').addEventListener('click', () => { const f = file(); if (f) navigator.share({ files: [f], text: `${headline} https://northerntemper.ca/record/seat` }).catch(() => {}); });
+</script>

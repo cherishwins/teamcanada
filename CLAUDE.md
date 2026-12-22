@@ -244,6 +244,14 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   `tools/record/load.cjs` (`record.ts`'s `compute()` for CommonJS tools),
   `tools/record/analyse.cjs` (the report), `.github/workflows/record.yml`
   (the daily refresh). See "The record" below.
+- **Take your seat** (22 December 2026) — `src/pages/record/seat.astro` (the
+  page and its client script), `src/lib/seat.ts` (the rule that sets the
+  paper; server only), `src/lib/chamber.ts` (where every member stands;
+  shared by the page, the script, the still pictures and the share card, no
+  data in it), `src/components/Division.astro` (one division as a static SVG,
+  on `/` and `/record`), `src/data/record/bills-45-1.json` (Parliament's own
+  summary of each bill voted on at second reading) and
+  `tools/record/bills.cjs`, which writes it. See "Take your seat" below.
 - `notes/canadian-whey-business-plan.md` — the plan behind Paper No. 05,
   kept unpublished with a header listing the ten of its claims that are
   wrong as written; `notes/under-the-shield-research-brief.md` is the same
@@ -284,12 +292,15 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   `aria-allowed-attr` on `role="none"` beside `aria-hidden`. A decorative mark
   now carries `aria-hidden="true"` and no role at all, which is all it ever
   needed, and CI runs 11.30.0 since 21 December 2026.
-  **Five moderate `npm audit` advisories are left on purpose** (December 2026):
-  `css-what` under `svgo` under Astro. Astro imports `svgo` only when an SVG
-  optimizer is configured, and this site configures none, so the code never
-  runs; the fixed `css-what` is a major that `svgo` 4 does not accept, so an
-  override would trade an unreachable advisory for a real break. Take the fix
-  when `svgo` takes `css-what` 8.
+  **`css-select`, `css-what` and `domutils` are pinned past `svgo`'s own
+  ranges** (22 December 2026), because high-severity `domutils` advisories
+  turned `verify` red overnight. All three sit under `svgo` under Astro, which
+  loads `svgo` only when an SVG optimizer is configured, and this site
+  configures none, so the code never runs here. The pins were still tested:
+  `svgo` gave byte-identical output on every SVG in the repo and on one built
+  of awkward selectors, before and after. An earlier note here said such an
+  override would break `svgo`; nobody had run it. Drop the three when `svgo`
+  asks for `css-select` 7. `npm audit` reads 0.
 - `.nvmrc` and `engines` in `package.json` — **the Node version, written
   once.** CI reads `.nvmrc`; Vercel reads `engines` for the build and the
   functions. It was declared nowhere, and three machines each chose. It is
@@ -375,6 +386,13 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   the PDF and the page cannot say different numbers. One deck so far; add a
   function to `DECKS` for the next paper. The page is the edition of
   record and the deck's last page says so.
+- `tools/check-engines.cjs` — **the site played in WebKit, Firefox and
+  Chromium** on twelve devices, by the `engines` job in `verify.yml`: every page
+  under the production CSP, the phone menu, the reveal, then `/record/seat`
+  from the first vote to the saved picture, again with reduced motion, and
+  with scripts off. The screenshots are the job's `engines` artifact, kept 14
+  days: **look at them after any visual change**, it is the only place an
+  iPhone can be seen from here. `ENGINES=chromium` runs what the sandbox has.
 - `tools/check-sitemap.cjs` — the sitemap and the pages' robots meta must
   agree (every `.html` the build writes, not only `index.html`: `404.html`
   answered 200 at its own filename, indexable, until the generic `.html`
@@ -528,8 +546,9 @@ on a page built days earlier. What holds it now:
   on **all four** grounds, which means a token can move between surfaces
   without a fresh audit. Keep that property when changing them.
 - Firefox and WebKit cannot be installed in the web sandbox (missing system
-  libs), so cross-engine checking is done by auditing features statically.
-  Guard `animation-timeline` with `@supports`, prefix `backdrop-filter` with
+  libs), so until December 2026 cross-engine checking was done by auditing
+  features statically. CI runs both now (`tools/check-engines.cjs`), but the
+  engines it runs are current ones, so the static rules still stand: guard `animation-timeline` with `@supports`, prefix `backdrop-filter` with
   `-webkit-`, and always give `color-mix()` a plain `rgba()` fallback line
   first — without it a Safari < 16.2 sticky nav renders fully transparent.
 - Content must never depend on an animation to be readable — `prefers-reduced-motion`
@@ -973,7 +992,7 @@ break-even is under one extra page on bytes alone, before counting the 730 ms
 that only the first load ever pays. **Re-measure before changing this back**, and
 re-check the premise as well as the numbers — that is what was wrong last time.
 
-## The site — 21 indexable pages, all shipped
+## The site — 31 indexable pages, all shipped
 ```
 I   · TEMPER    /         Character. Water, Gander, Kandahar.   live gauges
 II  · THE HAND  /hand     What Canada holds.                    live figures
@@ -984,6 +1003,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
 /calculator  The bill, per province      live StatCan GDP + population
 /record      How they actually voted     the count, the party matrix, the method
   /record/divisions  every recorded division, every party's position
+  /record/seat       Take your seat: vote on real bills, the House divides around you
   /record/members    every member, party-line rate, every break
 /sources     The receipts                every figure, source, period, endpoint
 /fr          La trempe du Nord           BROUILLON, noindex, Act I only
@@ -1591,9 +1611,33 @@ the current numbers; these are a dated reading, not a source.) Bill C-5 third re
 within a party there is nothing to plot, so v1 compares parties and shows the
 member ledger as the receipt. **A "graph of members" would be five dots.**
 
-**Next, in order:** the reader-as-member lens (vote on the same motions, see
-which bench you sat with; the JS exception covers it, ~5–10 kB); the Alberta
-referendum tracker; then BC, and nothing BC-provincial ships during the
+**Take your seat** (`/record/seat`) is the reader-as-member lens, built 22
+December 2026. The reader votes on bills in Parliament's own summaries, every
+member who voted walks to the Yea or Nay side (that is what a division *is*),
+and the reader is the one red square. Rules that must hold:
+- **A rule chooses the questions, never a person**: second reading, at least
+  two parties' majorities opposed, and an official summary of 150 words or
+  fewer (`MAX_WORDS` in `tools/record/bills.cjs`). Every vote it leaves out is
+  listed on the page with the reason. Do not add, drop or reword one by hand.
+- **Nothing persuasive before the vote**: no sponsor, party, count or short
+  title ("Clean Coasts Act" is advertising) until the reader has voted, and
+  the order is shuffled each visit.
+- **A count, not a spectrum and not advice.** "4 of 5", never a percentage
+  match, a quadrant or a "you are a …".
+- **Votes stay in memory**: not in storage, not in the URL, not in an
+  analytics event. The page says so; keep it true.
+- `seat.ts` refuses to build if a drawing's totals differ from the House's, or
+  a bench's side from `record.ts`'s. No figure is in the script: ballots ride
+  on `data-` attributes, so its bytes never move with the record.
+- With scripts off it is the whole paper in date order, each count in a
+  `<details>`. The script (4.8 kB gzipped, this page only) deals the same
+  markup out one at a time.
+- parl.ca refuses requests at random. `bills.cjs` pauses, retries, and leaves
+  a bill it cannot read for the next run; `record.yml` publishes the snapshot
+  without the bills file rather than wait for it. A new session needs a new
+  bills file as well as a new snapshot.
+
+**Next, in order:** the Alberta referendum tracker; then BC, and nothing BC-provincial ships during the
 campaign without Elections BC's answer on third-party status.
 
 ## Sister projects (separate repos, do not merge in)

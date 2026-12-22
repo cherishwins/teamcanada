@@ -105,6 +105,24 @@ body::after {
   font-weight: var(--fw-body-medium); max-width: var(--measure-lede);
 }
 
+/* The one link a section is built to offer. */
+.nt-go {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; margin-top: var(--space-3); padding: 10px 28px;
+  background: var(--nt-red); color: var(--nt-white); text-decoration: none; border-radius: var(--radius);
+  font-family: var(--font-display); font-weight: var(--fw-display); font-size: 20px; letter-spacing: .04em; text-transform: uppercase;
+  transition: background .18s var(--ease), color .18s var(--ease);
+}
+.nt-go:hover { background: var(--nt-white); color: var(--nt-black); }
+
+/* ---------- moving between pages ----------
+   A quick cross-fade in place of a white flash, with the nav held still so
+   only the page under it changes. CSS alone, asked for by both pages. A
+   browser without it simply goes to the page, as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+}
+
 p { max-width: var(--measure-body); margin-bottom: var(--space-2); }
 p:last-child { margin-bottom: 0; }
 
