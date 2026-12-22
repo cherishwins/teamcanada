@@ -1,0 +1,253 @@
+---
+import Read from '../../layouts/Read.astro';
+import Share from '../../components/Share.astro';
+import BarTable from '../../components/BarTable.astro';
+import { compute, inYear } from '../../lib/record';
+
+/**
+ * The year in the House of Commons, counted from the record.
+ *
+ * Every number on this page is computed at build from the same snapshot and
+ * the same compute() that /record uses, cut to the calendar year by inYear().
+ * Nothing here is typed. If the record bot adds a 2026 division, the page
+ * moves with it, and the sentences that depend on a count (who won, which
+ * month was busiest, how many broke ranks) are written from the count, so a
+ * new division cannot leave one of them untrue.
+ *
+ * Two facts are not in the snapshot, and each is cited where it is used:
+ *   - How the 164–164 tie of 26 March was settled. The snapshot records the
+ *     result as "Tie". The House's Journals No. 100 say: "The votes being
+ *     equally divided, the Speaker gave his casting vote in the negative in
+ *     order to allow the House to preserve the possibility that the matter
+ *     might somehow be before the House again in the future to be decided by
+ *     a majority of members. Accordingly, the motion was negatived."
+ *   - Whether Marilyn Gladu's move made a majority. Reports differed: CBC
+ *     News wrote "a technical majority due to the vacancies"; the BBC counted
+ *     171 seats, "one shy of the required 172". The page says both and counts
+ *     no seats itself: the membership record gives the Liberals 174 members
+ *     a week later, which no report matches (it counts the Speaker, who does
+ *     not vote, and may lag a resignation). Ballots are what the record knows
+ *     for certain, so the page counts ballots.
+ *
+ * Claims the first draft made and this one does not, because nothing here
+ * proves them: that members "stand row by row" (the House has voted through
+ * an app as well as in the chamber since 2021); that most legislatures do not
+ * publish named votes; that party discipline this tight is "the normal state"
+ * of the House (the record covers one session).
+ *
+ * "The Liberal bench" means the majority of Liberal ballots on a division,
+ * the record's own definition of a party's position. On a private member's
+ * bill that is not the same thing as the government's position, so the page
+ * says "the Liberal bench", never "the government", when it counts wins.
+ *
+ * Register: cold public, from compulsion-engineering. No em dashes, four
+ * sentences a paragraph at most, no adjective doing a number's work.
+ */
+
+const R = compute(inYear(2026));
+const P = compute(inYear(2025));
+const W = compute();
+const S = R.summary;
+const N = S.divisions;
+type D = (typeof R.divisions)[number];
+
+const nf = new Intl.NumberFormat('en-CA');
+const pct = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`;
+const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const say = (n: number) => (n <= 10 ? WORDS[n] : nf.format(n));
+const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${say(n)} times`);
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+const plural = (p: string) => (p === 'Bloc' ? 'the Bloc' : p === 'NDP' ? 'the NDP' : p === 'Independent' ? 'independents' : `the ${p}s`);
+const bare = (p: string) => (p === 'Bloc' ? 'Bloc' : p === 'NDP' ? 'NDP' : `${p}s`);
+/** "Concurrence at report stage of Bill C-15, An Act to…" → "concurrence at report stage of Bill C-15". */
+const motion = (d: D, lower = false) => {
+  const t = d.bill ? d.desc.replace(new RegExp(`(Bill ${d.bill}),.*$`), '$1') : d.desc;
+  return lower ? t.replace(/^(Concurrence|Time|Motion|Government|Ways|Opposition)/, (m) => m.toLowerCase()) : t;
+};
+
+// ── The calendar ────────────────────────────────────────────────────────────
+const sittingDays = new Set(R.divisions.map((d) => d.date)).size;
+const byMonth = MONTHS.map((_, i) => R.divisions.filter((d) => Number(d.date.slice(5, 7)) === i + 1).length);
+const busiest = byMonth.indexOf(Math.max(...byMonth));
+const perDay = Object.entries(R.divisions.reduce((a: Record<string, number>, d) => ((a[d.date] = (a[d.date] ?? 0) + 1), a), {})).sort((a, b) => b[1] - a[1])[0];
+const silent = MONTHS.filter((_, i) => byMonth[i] === 0 && i < Number(R.last.slice(5, 7)));
+
+// ── Who won ─────────────────────────────────────────────────────────────────
+const OTHERS = ['Conservative', 'Bloc', 'NDP'];
+const hasLib = (r: typeof R) => r.divisions.filter((d) => d.positions.Liberal);
+const libWon = (d: D) => d.result !== 'Tie' && (d.positions.Liberal.pos === 'Y') === (d.result === 'Passed');
+const lib = hasLib(R);
+const won = lib.filter(libWon).length;
+const ties = lib.filter((d) => d.result === 'Tie');
+const lost = lib.length - won - ties.length;
+// The one tie was settled by the Speaker's casting vote "in the negative"
+// (Journals No. 100, note 1). It went the Liberals' way only if they voted no.
+const tie = ties.length === 1 && ties[0].n === 94 ? ties[0] : null;
+const tieLib = tie?.positions.Liberal.pos === 'N';
+const lib25 = hasLib(P);
+const lost25 = lib25.length - lib25.filter(libWon).length - lib25.filter((d) => d.result === 'Tie').length;
+
+const sideWith = (d: D) => OTHERS.filter((p) => d.positions[p]?.pos === d.positions.Liberal.pos);
+const alone = lib.filter((d) => sideWith(d).length === 0);
+const aloneWon = alone.filter(libWon).length;
+const aloneTie = alone.filter((d) => d.result === 'Tie').length;
+const marginAlone = median(alone.map((d) => Math.abs(d.yea - d.nay)));
+const marginAll = median(R.divisions.map((d) => Math.abs(d.yea - d.nay)));
+const example = alone.find((d) => libWon(d) && d.result === 'Passed' && d.bill && Object.values(d.positions).every((p) => p.dissent === 0));
+
+// Ballots marked "didn't vote" on those divisions, by the bench the member sat on that day.
+const benchOn = (i: number, date: string) => R.members[i] && inYear(2026).memberships.filter((x) => x.m === i && x.from <= date && (!x.to || x.to >= date)).at(-1);
+let absLib = 0, absOpp = 0;
+for (const d of alone) for (let i = 0; i < d.ballots.length; i++) {
+  if (d.ballots[i] !== 'A') continue;
+  const ms = benchOn(i, d.date);
+  if (ms) (ms.party === 'Liberal' ? absLib++ : absOpp++);
+}
+const avg = (n: number) => (alone.length ? (n / alone.length).toFixed(1) : '0');
+
+const combos = [
+  ['No other party', ''], ['Bloc and NDP', 'Bloc+NDP'], ['NDP alone', 'NDP'], ['All three', 'Conservative+Bloc+NDP'],
+  ['Bloc alone', 'Bloc'], ['Conservatives alone', 'Conservative'], ['Conservatives and NDP', 'Conservative+NDP'], ['Conservatives and Bloc', 'Conservative+Bloc'],
+];
+const combo = (key: string) => lib.filter((d) => sideWith(d).join('+') === key).length;
+const comboRows = combos.map(([label, key]) => ({ label, values: [combo(key)] })).sort((a, b) => b.values[0] - a.values[0]);
+const withLib = Object.fromEntries(OTHERS.map((p) => [p, lib.filter((d) => sideWith(d).includes(p)).length]));
+const allFour = combo('Conservative+Bloc+NDP');
+const everyParty = OTHERS.every((p) => withLib[p] > 0);
+
+// Members who changed benches this session, from the membership record.
+const moves = R.members
+  .map((m, i) => ({ m, ms: R.members.length ? inYear(2026).memberships.filter((x) => x.m === i).sort((a, b) => (a.from < b.from ? -1 : 1)) : [] }))
+  .flatMap(({ m, ms }) => ms.slice(1).map((x, k) => ({ name: m.name, from: ms[k].party ?? 'Independent', to: x.party ?? 'Independent', date: x.from })).filter((x) => x.from !== x.to))
+  .sort((a, b) => (a.date < b.date ? -1 : 1));
+const benchName = (p: string) => (p === 'Bloc' ? 'Bloc' : p === 'NDP' ? 'NDP' : p === 'Independent' ? 'independent' : p);
+const moved = (x: (typeof moves)[number]) => `${x.name.replace(/'/g, '’')} (${benchName(x.from)}, ${day(x.date)})`;
+// The rest of 2025 counts, not only up to its last division: a member who crossed
+// in the holidays sat on the new bench from the first division of 2026.
+const toLib25 = moves.filter((x) => x.to === 'Liberal' && x.date >= P.first && x.date < '2026-');
+const toLib26 = moves.filter((x) => x.to === 'Liberal' && x.date.startsWith('2026-'));
+const away26 = moves.filter((x) => x.to !== 'Liberal' && x.date.startsWith('2026-'));
+const gladu = toLib26.some((x) => x.name === 'Marilyn Gladu');
+
+// ── The line ────────────────────────────────────────────────────────────────
+const rated = R.members.filter((m) => m.rate !== null);
+const maxBreaks = Math.max(0, ...rated.map((m) => m.breaks.length));
+const mostBroke = rated.filter((m) => maxBreaks > 0 && m.breaks.length === maxBreaks).sort((a, b) => a.name.localeCompare(b.name));
+const isSplit = (p: { yes: number; no: number; dissent: number }) => p.yes + p.no >= 5 && p.dissent / (p.yes + p.no) >= 0.1;
+const splits = R.divisions.filter((d) => Object.values(d.positions).some(isSplit));
+const split = splits.length === 1 ? splits[0] : null;
+const splitBy = split ? Object.entries(split.positions).find(([, p]) => isSplit(p)) : null;
+const clean = N - S.withDissent;
+
+// ── Between parties ─────────────────────────────────────────────────────────
+const PAIRS: [string, string][] = [['Liberal', 'Conservative'], ['Liberal', 'Bloc'], ['Liberal', 'NDP'], ['Conservative', 'Bloc'], ['Conservative', 'NDP'], ['Bloc', 'NDP']];
+const ag = (r: typeof R, a: string, b: string) => Math.round((r.agreement[a]?.[b] ?? 0) * 100);
+const pairRows = PAIRS.map(([a, b]) => ({ label: `${bare(a)} and ${bare(b)}`, values: [ag(P, a, b), ag(R, a, b)] }));
+const libCon = ag(R, 'Liberal', 'Conservative');
+const libCon25 = ag(P, 'Liberal', 'Conservative');
+const libPairsDown = PAIRS.filter(([a]) => a === 'Liberal').every(([a, b]) => ag(R, a, b) < ag(P, a, b));
+const conBloc = [ag(P, 'Conservative', 'Bloc'), ag(R, 'Conservative', 'Bloc')];
+const conNdp = [ag(P, 'Conservative', 'NDP'), ag(R, 'Conservative', 'NDP')];
+const blocNdp = [ag(P, 'Bloc', 'NDP'), ag(R, 'Bloc', 'NDP')];
+
+// ── Bills and close calls ───────────────────────────────────────────────────
+const billCount = Object.entries(R.divisions.reduce((a: Record<string, number>, d) => (d.bill ? ((a[d.bill] = (a[d.bill] ?? 0) + 1), a) : a), {})).sort((a, b) => b[1] - a[1]);
+const billTitle = (b: string) => {
+  const d = R.divisions.find((x) => x.bill === b && x.desc.includes(`Bill ${b}, `));
+  return (d?.desc.split(`Bill ${b}, `)[1] ?? '').replace(/\s*\((report stage|amendment|Motion)[^)]*\).*$/i, '').replace(/^An Act/, 'an Act').replace(/^A /, 'a ').trim();
+};
+const topBills = billCount.slice(0, 2).map(([b, n]) => ({ b, n, title: billTitle(b), last: R.divisions.filter((d) => d.bill === b).at(-1)! }));
+const closest = S.closest.map((n) => R.divisions.find((d) => d.n === n)!);
+const official = (n: number) => R.divisions.find((d) => d.n === n)?.official;
+---
+<Read
+  slug="the-house-in-2026"
+  description={`The House of Commons held ${N} recorded divisions in 2026. Every one, counted the same way: who won, who voted with whom, and how rarely anyone broke with their party.`}
+  standfirst={`The House of Commons recorded ${nf.format(N)} votes by name this year. Here is every one of them, counted the same way, with no adjectives.`}
+>
+      <section class="brief" aria-labelledby="in-brief">
+        <h2 id="in-brief">In brief</h2>
+        <ul>
+          <li>The House held {nf.format(N)} recorded divisions in 2026, on {sittingDays} sitting days between {day(R.first)} and {day(R.last)}. {MONTHS[busiest]} had the most, with {byMonth[busiest]}.</li>
+          <li>The Liberal bench was on the winning side of {won} of them.{tie && tieLib && <> The other was a {tie.yea}–{tie.nay} tie, and the Speaker’s casting vote went the way the Liberals had voted.</>}{lost > 0 && <> It lost {say(lost)}.</>} In 2025, the first months of this Parliament, it lost {say(lost25)} of {lib25.length}.</li>
+          <li>On {alone.length} divisions, the Conservatives, the Bloc and the NDP all voted the other way. The Liberal bench won {aloneWon} of them{aloneTie ? ` and tied ${say(aloneTie)}` : ''}.</li>
+          <li>Members voted with their own party {pct(S.partyLine, 1)} of the time. {S.neverBroke} of {S.rated} never voted against it. No member did so more than {times(maxBreaks)}.</li>
+          <li>Liberals and Conservatives voted the same way on {libCon}% of divisions, down from {libCon25}% in 2025. Conservatives voted with the Bloc on {conBloc[1]}%, up from {conBloc[0]}%.</li>
+        </ul>
+      </section>
+
+      <h2>What gets counted</h2>
+      <p>Most questions in the House are settled by voice. The Speaker asks, members call out, and the Speaker judges which side has it. No list of names is kept.</p>
+      <p>A recorded division is different. When five members ask for one, every member’s vote is taken by name and printed in the Journals. Those lists are what <a href="/record">the record</a> on this site holds, one mark per member per division, and they are what this page counts.</p>
+      <p>In 2026 that happened {nf.format(N)} times. Members cast {nf.format(S.cast)} votes, yes or no. Another {nf.format(S.paired)} times a member was paired: two members on opposite sides agree that neither will vote, so the absence of one does not change the result.</p>
+
+      <BarTable name="Figure 1" rowHead="Month" columns={['Recorded divisions, 2026']} unit="count" rows={MONTHS.map((m, i) => ({ label: m, values: [byMonth[i]] }))}>Figure 1 · Recorded divisions in the House of Commons by month, 2026.{silent.length > 0 && ` The House held none in ${list(silent)}.`} Source: the record, from OpenParliament.ca and the House of Commons.</BarTable>
+      <p>The votes come in bursts. The House rises for the summer in June and for the holidays in December, and the last weeks before each break are when bills are taken through their final stages. The busiest single day was {day(perDay[0])}, with {perDay[1]} divisions.</p>
+
+      <h2>{lost === 0 ? 'A bench that did not lose' : `A bench that lost ${say(lost)}`}</h2>
+      <p>Here is the count that stands out. On {won} of the {N} divisions, the Liberal bench was on the winning side.</p>
+      {tie && <p>{tieLib ? 'The other one' : 'One'} was {day(tie.date)}: a motion to concur in the {motion(tie).replace(/^Eighth/, 'eighth')}, {tie.yea} votes to {tie.nay}. {list(OTHERS.filter((p) => tie.positions[p]?.pos !== tie.positions.Liberal.pos).map(plural)).replace(/^t/, 'T')} voted for it, and the Liberals against. When the House ties, the Speaker votes. The Journals record that he voted “in the negative in order to allow the House to preserve the possibility that the matter might somehow be before the House again,” and the motion failed.<sup><a href="#note-1">1</a></sup></p>}
+      <p>{lost25 > 0 ? <>That was not true of 2025. From the first division on {day(P.first)} to the last on {day(P.last)}, the Liberal bench lost {say(lost25)} of {lib25.length}.</> : <>In 2025 it did not lose one either.</>}</p>
+      <p>Two things changed. The first is who sat where.{toLib25.length > 0 && <> Late in 2025, {say(toLib25.length)} {toLib25.length === 1 ? 'member' : 'members'} crossed to the Liberals: {list(toLib25.map(moved))}.</>}{toLib26.length > 0 && <> In 2026, {say(toLib26.length)} more did: {list(toLib26.map(moved))}.</>}{away26.length > 0 && <> {list(away26.map((x) => `${x.name.replace(/'/g, '’')} left ${plural(x.from)} on ${day(x.date)} to sit as ${x.to === 'Independent' ? 'an independent' : `a ${x.to}`}`))}.</>}</p>
+      {gladu && <p>Reports at the time did not agree on what that added up to. CBC News wrote that Gladu’s move gave the Liberals “a technical majority due to the vacancies.” The BBC counted 171 Liberal seats, “one shy of the required 172.”<sup><a href="#note-2">2</a>, <a href="#note-3">3</a></sup> This page does not count seats. It counts votes, and a division is decided by the members who vote.</p>}
+      <p>The second is who voted. On the {alone.length} divisions where every other party voted against the Liberals, Liberal members missed {nf.format(absLib)} votes in all, about {avg(absLib)} a division. Members on every other bench missed {nf.format(absOpp)}, about {avg(absOpp)} a division. The median margin on those {alone.length} was {marginAlone} votes, against {marginAll} for the year as a whole.</p>
+      {example && <p>Take {day(example.date)}, on {motion(example, true)}. Every Liberal who voted said yes. Every Conservative, Bloc and NDP member who voted said no. The count was {example.yea} to {example.nay}.<sup><a href="#note-4">4</a></sup></p>}
+
+      <h2>Who made the majority</h2>
+      <p>On the other {lib.length - alone.length} divisions, at least one other party voted the same way as the Liberals.{everyParty && ' Each of them did it.'}</p>
+      <BarTable name="Figure 2" rowHead="Voted the same way as the Liberal bench" columns={['Divisions, 2026']} unit="count" rows={comboRows}>Figure 2 · On each division of 2026, which other parties’ majorities voted the same way as the Liberal bench’s majority. The Green member and independents have no party line and are not counted here. Source: the record.</BarTable>
+      <p>The NDP voted with the Liberal bench on {withLib.NDP} divisions, the Bloc on {withLib.Bloc}, and the Conservatives on {withLib.Conservative}. {allFour} of the Conservatives’ {withLib.Conservative} were divisions on which all four parties voted the same way.</p>
+
+      <h2>The line held</h2>
+      <p>Inside each party there was almost nothing to count. On average a member voted with the majority of their own party {pct(S.partyLine, 1)} of the time. Of {S.rated} members with at least twenty comparable votes, {S.neverBroke} never once voted against their party.</p>
+      <p>On {clean} of the {N} divisions, every member of every party voted with their party.{maxBreaks > 0 && <> No member voted against their party more than {times(maxBreaks)} all year.{mostBroke.length > 0 && mostBroke.length <= 6 && <> Those who did it {times(maxBreaks)} were {mostBroke.map((m, i) => <>{i > 0 && (i === mostBroke.length - 1 ? ' and ' : ', ')}<a href={`/record/members#mp-${m.id}`}>{m.name}</a></>)}.</>}</>}</p>
+      {split && splitBy && <p>Only once did a party split by ten per cent or more. On {day(split.date)}, on {motion(split, true).replace(/^2nd/, 'second').replace(/^3rd/, 'third')}{/medical assistance in dying/i.test(split.desc) ? ', which deals with medical assistance in dying,' : ','} {splitBy[1].dissent} {splitBy[0]} members voted {splitBy[1].pos === 'N' ? 'yes' : 'no'} and {Math.max(splitBy[1].yes, splitBy[1].no)} voted {splitBy[1].pos === 'N' ? 'no' : 'yes'}. <a href={`/record/divisions#v${split.n}`}>The division is in the ledger.</a></p>}
+      <p>This was not a feature of 2026 alone. Across the whole session, the rate is {pct(W.summary.partyLine, 1)}. So the question worth asking about this House is almost never how one member voted. It is how the parties lined up.</p>
+
+      <h2>Two benches, further apart</h2>
+      <BarTable name="Figure 3" rowHead="Pair of parties" columns={['2025', '2026']} unit="percent" rows={pairRows}>Figure 3 · The share of divisions on which both parties’ majorities voted the same way. 2025 counts the {P.divisions.length} divisions from {day(P.first)} to {day(P.last)}; 2026 counts {N}. Source: the record.</BarTable>
+      <p>In 2025 the Liberals and the Conservatives voted the same way on {libCon25}% of divisions. In 2026 it was {libCon}%.{libPairsDown && ' Each opposition party voted with the Liberals less often than the year before.'}</p>
+      <p>The agreement did not disappear. It moved. The Conservatives voted with the Bloc on {conBloc[1]}% of divisions, up from {conBloc[0]}%, and with the NDP on {conNdp[1]}%, up from {conNdp[0]}%. The Bloc and the NDP voted together on {blocNdp[1]}%, {blocNdp[1] === blocNdp[0] ? 'the same as' : blocNdp[1] < blocNdp[0] ? `against ${blocNdp[0]}% in` : `up from ${blocNdp[0]}% in`}{blocNdp[1] === blocNdp[0] ? ' in 2025' : ' 2025'}.{aloneWon + (tieLib ? aloneTie : 0) === alone.length && <> The Conservatives moved toward the other two, and on the {alone.length} divisions where all three voted against the Liberal bench, it still did not lose one.</>}</p>
+
+      <h2>What took the time</h2>
+      {topBills.length === 2 && <p>Two bills took the most divisions. Bill {topBills[0].b}, {topBills[0].title}, went to a recorded vote {topBills[0].n} times, at each stage and on amendments{topBills[0].last.result === 'Passed' ? `, and passed on ${day(topBills[0].last.date)}` : ''}. Bill {topBills[1].b}, {topBills[1].title}, went {topBills[1].n} times{topBills[1].last.result === 'Passed' ? `, and passed on ${day(topBills[1].last.date)}` : ''}.</p>}
+      <p>These were the five closest divisions of the year, yeas first:</p>
+      <ol class="claims">
+        {closest.map((d) => <li><a href={d.official}>{d.yea}–{d.nay}</a>, {day(d.date)}. {motion(d)}. {d.result === 'Tie' ? 'Tied; the Speaker voted no.' : `${d.result}.`}</li>)}
+      </ol>
+
+      <h2>What the count does not say</h2>
+      <p>It does not say whether any vote was right. A division records a choice; it does not grade one. Nothing on this page is a score.</p>
+      <p>It does not see committees, the Senate, or the questions settled by voice, which are most of them. It counts paired members and members who did not vote as what they are, never as a position. A paired member is keeping an agreement, not skipping a vote.</p>
+      <p>And it treats every division the same. There is no list of key votes here, because choosing which votes are key is where a count stops being a count. <a href="/record">The method is on the record page</a>, and <a href="/api/record.json" data-astro-prefetch="false">the whole record is one file</a> anyone can check.</p>
+
+      <h2>The point of counting</h2>
+      <p>Every name on every one of these {nf.format(N)} lists is public. Anyone in the country can open the House’s own page for a division and see how their member voted.</p>
+      <p>This page adds no opinion to that. It adds the arithmetic, done once and the same way for every party, so the next argument about the House can start from the count.</p>
+
+      <ol class="notes">
+        <li id="note-1">House of Commons, <a href="https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-100/journals">Journals No. 100, 26 March 2026</a>.{official(94) && <> The division: <a href={official(94)}>No. 94</a>.</>}</li>
+        <li id="note-2">CBC News, <a href="https://www.cbc.ca/news/politics/conservative-mp-marilyn-gladu-crosses-floor-to-liberals-9.7156167">Former Conservative MP Marilyn Gladu crosses floor to Liberals</a>, April 2026.</li>
+        <li id="note-3">BBC News, <a href="https://www.bbc.com/news/articles/c98k9wd254xo">Carney welcomes Marilyn Gladu to Liberals as he nears majority</a>, April 2026.</li>
+        <li id="note-4">{example && <>House of Commons, <a href={example.official}>division No. {example.n}, {day(example.date)} 2026</a>. </>}Every other figure on this page is counted from <a href="/record">the record</a>: every recorded division of the 45th Parliament, 1st session, from OpenParliament.ca, checked against the House of Commons, and cut to the calendar year.</li>
+      </ol>
+
+      <Share
+        slot="after"
+        quote={`${nf.format(N)} recorded divisions in the House of Commons in 2026. Members voted with their own party ${pct(S.partyLine, 1)} of the time, and ${S.neverBroke} of ${S.rated} never voted against it. Liberals and Conservatives voted the same way on ${libCon}% of them. Every ballot, counted.`}
+      />
+</Read>
+
+<style>
+  .brief {
+    border-top: var(--border-key) solid var(--nt-red);
+    border-bottom: var(--border-hair) solid var(--border-hairline);
+    padding: var(--space-3) 0 var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .brief h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+  .brief li { margin-bottom: .8rem; }
+</style>

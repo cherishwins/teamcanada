@@ -974,7 +974,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
 /sources     The receipts                every figure, source, period, endpoint
 /fr          La trempe du Nord           BROUILLON, noindex, Act I only
 /offline     Service-worker fallback     noindex, OUT of the sitemap
-/read + 14 long-form pieces  5 migrated from the old site (9,162 words)
+/read + 15 long-form pieces  5 migrated from the old site (9,162 words)
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
                              + The Waiting Discount, Paper No. 02 (4,966)
@@ -984,6 +984,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
                              + The Notice Is Free, Paper No. 06 (2,728)
                              + The Last Switch, Paper No. 07 (5,196)
                              + The Model Comes Home, Paper No. 08 (4,316)
+                             + The House in 2026, Counted (1,594), from /record
 /about  /join  /privacy  /terms  /404  /support is HIDDEN (noindex, unlinked)
 /feed.xml    RSS for every read
 robots.txt · llms.txt · humans.txt · site.webmanifest · sw.js · security.txt
@@ -1020,6 +1021,23 @@ a paper also touches the paper register in this file and, if it carries a
 published figure, `figures.ts` and the `FIXED_FIGURES` rows `/sources`
 renders. `/read`,
 the feed and the `read` card's total follow from `reads.ts`.
+
+**`/read/the-house-in-2026` is the record's year in review** (22 December
+2026), and it is **not a paper**: it argues nothing, so it takes no number.
+Every figure on it is computed at build by `compute(inYear(2026))`, the
+record's own math over the snapshot cut to one calendar year (`inYear()` in
+`src/lib/record.ts`), and every sentence that depends on a count is written
+from the count (who won, which month was busiest, who broke ranks most), so
+a late division cannot leave one untrue. Two facts are not in the snapshot
+and are cited: the Speaker's casting vote on the 164–164 tie of 26 March
+(Journals No. 100) and the CBC and BBC disagreeing on whether Gladu's
+crossing made a majority. **It counts no seats**: the membership record gave
+the Liberals 174 members a week after the BBC counted 171 (it includes the
+Speaker, who does not vote), so the page counts ballots, which the record
+knows for certain. Its share card is computed and dated like the record's.
+**Next December, copy it for 2027**: change the year, re-read every
+conditional sentence against the new counts, and look again at the two cited
+facts, which are 2026's alone.
 
 **`/read/the-model-comes-home` is Northern Temper Paper No. 08** (1
 November 2026): Canada's pension funds built the model the world copies for
