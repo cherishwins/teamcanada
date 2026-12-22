@@ -62,8 +62,12 @@ async function open(browser, name, options) {
   if (options.javaScriptEnabled !== false) await page.addInitScript(CSP_PROBE);
   await serve(page, (p) => bad(`broken reference ${p}`));
   page.on('pageerror', (e) => bad(`error: ${e.message}`));
-  // The 503 stubs are deliberate and each engine words them its own way.
-  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|503/.test(m.text())) bad(`console: ${m.text()}`); });
+  // Two messages are about this harness, not the site. The 503 stubs are
+  // deliberate, and each engine words them its own way. And Firefox logs that
+  // it skipped the page cross-fade because the tab was hidden, which here it
+  // is: four windows run at once and only one can be in front.
+  const ours = /Failed to load resource|503|Skipped ViewTransition due to document being hidden/;
+  page.on('console', (m) => { if (m.type() === 'error' && !ours.test(m.text())) bad(`console: ${m.text()}`); });
   const go = async (p) => { at.path = p; const r = await page.goto('https://local.test' + p, { waitUntil: 'load' }); if (r?.status() !== 200) bad('not served'); };
   const shot = (what, o = {}) => page.screenshot({ path: path.join(OUT, `${name}-${what}.png`), ...o });
   return { ctx, page, bad, go, shot };

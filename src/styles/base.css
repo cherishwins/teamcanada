@@ -117,7 +117,7 @@ body::after {
 /* ---------- moving between pages ----------
    A quick cross-fade in place of a white flash, with the nav held still so
    only the page under it changes. CSS alone, asked for by both pages. A
-   browser without it (Firefox, today) simply goes to the page, as before. */
+   browser without it simply goes to the page, as before. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
