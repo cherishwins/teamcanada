@@ -6,6 +6,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Share from '../components/Share.astro';
 import Stat from '../components/Stat.astro';
 import Meter from '../components/Meter.astro';
+import Division from '../components/Division.astro';
+import { compute } from '../lib/record';
+import { paper, benchesOf } from '../lib/seat';
 import LiveRefresh from '../components/LiveRefresh.astro';
 import { getFigures, getRivers, getWater } from '../lib/sources';
 
@@ -21,6 +24,12 @@ const FIGURES_FALLBACK = 'Statistics Canada · Bank of Canada · a source is not
 const RIVERS_OK = 'Environment and Climate Change Canada · real-time hydrometric gauges, reporting every five minutes';
 const RIVERS_FALLBACK = 'Environment and Climate Change Canada · a gauge is not reporting; its last reading is shown with its time';
 const fmt = new Intl.NumberFormat('en-CA');
+
+// The closest vote of the session, drawn, and how many bills /record/seat asks.
+const rec = compute();
+const asked = paper(rec).questions.length;
+const tight = rec.divisions.find((d) => d.n === rec.summary.closest[0])!;
+const tightDay = new Date(`${tight.date}T12:00:00Z`).toLocaleDateString('en-CA', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /**
  * This page used to print 109,837 m³ against 9,980 and call it eleven to one.
@@ -259,6 +268,28 @@ const description =
       </div>
     </section>
 
+    <!-- ================= YOUR SEAT ================= -->
+    <section class="seat">
+      <div class="nt-wrap">
+        <div class="nt-label">Your seat</div>
+        <hr class="nt-rule" />
+        <h2 class="nt-display lg rv">Take<br />your seat.</h2>
+        <div class="srow">
+          <figure>
+            <Division benches={benchesOf(tight, rec)} label={`The House of Commons dividing ${tight.yea} to ${tight.nay}, one square for each member`} />
+            <figcaption class="nt-caption">The House of Commons on {tightDay}, dividing {tight.yea} to {tight.nay}. Every square is a member; the outlined ones did not vote. The red one is you.</figcaption>
+          </figure>
+          <div>
+            <p>
+              {asked} bills the House has voted on, in Parliament's own words. Vote on them, watch every member
+              divide around you, and find out who you were standing beside. Your own MP included.
+            </p>
+            <a class="nt-go" href="/record/seat">How would you have voted?</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FIVE · THE CREED ================= -->
     <section class="nt-light">
       <div class="nt-wrap">
@@ -386,6 +417,12 @@ const description =
     .nt-stamp   { animation: nt-rise var(--dur-rise) var(--ease) var(--delay-stamp) both; }
     .cue        { animation: nt-fade var(--dur-rise) ease var(--delay-cue) both; }
   }
+
+  /* ---------- your seat ---------- */
+  .seat { padding-top: 0; }
+  .srow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(32px, 5vw, 80px); align-items: center; margin-top: var(--stack-head-body); }
+  .srow figcaption { margin-top: var(--space-2); }
+  .srow p { font-size: clamp(17px, 1.5vw, 21px); max-width: 40ch; }
 
   /* ---------- prose ---------- */
   .prose { columns: 2; column-gap: clamp(28px,4vw,70px); max-width: 1100px; margin-top: 2.6rem; }

@@ -251,6 +251,9 @@ async function checkNavigation(browser) {
     if (s.open) problems.push('390x844  no script: the menu starts open');
     if (!s.toggle) problems.push('390x844  no script: the menu toggle is hidden');
     await page.click('.nav .toggle');
+    // Let the menu finish opening. Clicking the close link while it was still
+    // sliding failed about 4 times in 10, whatever the build, and hung the sweep.
+    await page.waitForTimeout(450);
     s = await state();
     if (!s.open) problems.push('390x844  no script: following the toggle does not open the menu');
     if (s.closeW < 24 || s.closeH < 24) problems.push(`390x844  no script: the close link is ${Math.round(s.closeW)}x${Math.round(s.closeH)}, under 24px`);
@@ -379,7 +382,9 @@ function checkServiceWorker() {
   return bad;
 }
 
-(async () => {
+module.exports = { serve, CSP_PROBE, PAGES, ROOT };
+
+if (require.main === module) (async () => {
   if (!fs.existsSync(ROOT)) { console.error(`verify: no build at ${ROOT}`); process.exit(1); }
   const swProblems = checkServiceWorker();
   for (const m of swProblems) console.log(`  SW        ${m}`);
@@ -388,7 +393,10 @@ function checkServiceWorker() {
   const report = [];
   const glued = new Set();
 
-  for (const width of VIEWPORTS) {
+  // Four widths at a time, each in its own context: the widths share nothing
+  // but the tallies, and one after another they took most of CI's time.
+  const widths = [...VIEWPORTS];
+  const sweep = async (width) => {
     // Playwright does not put service-worker script fetches through page.route,
     // so under interception every registration fails against a host that does
     // not exist and the browser logs it — 57 errors that say nothing about the
@@ -498,7 +506,8 @@ function checkServiceWorker() {
     }
     await ctx.close();
     process.stdout.write(`  ${width}px ✓\n`);
-  }
+  };
+  await Promise.all(Array.from({ length: 4 }, async () => { while (widths.length) await sweep(widths.shift()); }));
   const navProblems = await checkNavigation(browser);
   for (const m of navProblems) report.push(`  NAV       ${m}`);
   await browser.close();

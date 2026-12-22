@@ -95,6 +95,10 @@ function partyOn(memberships: Membership[], m: number, date: string): string | n
   return hit?.party ?? null;
 }
 
+/** The party a member is scored against on a date: the seat they held that day, else their last known one. */
+export const partyThatDay = (m: number, date: string, s: Snapshot = RECORD): string | null =>
+  partyOn(s.memberships, m, date) ?? s.members[m].party;
+
 export function compute(s: Snapshot = RECORD): TheRecord {
   const { parliament, sessionNumber } = s;
   const official = (n: number) => `https://www.ourcommons.ca/members/en/votes/${parliament}/${sessionNumber}/${n}`; // lowercase: the capitalised path 403s
@@ -104,7 +108,7 @@ export function compute(s: Snapshot = RECORD): TheRecord {
   const partyCache = new Map<string, string | null>();
   const party = (m: number, date: string) => {
     const k = m + '|' + date;
-    if (!partyCache.has(k)) partyCache.set(k, partyOn(s.memberships, m, date) ?? s.members[m].party);
+    if (!partyCache.has(k)) partyCache.set(k, partyThatDay(m, date, s));
     return partyCache.get(k)!;
   };
 

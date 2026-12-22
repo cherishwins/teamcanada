@@ -22,10 +22,12 @@ interface Props {
   heading: string;
   /** One line under the heading, muted. */
   caption?: string;
+  /** The share card. The ledgers share the record's. */
+  ogImage?: string;
 }
-const { title, pageTitle, description, path, schema, label, heading, caption } = Astro.props;
+const { title, pageTitle, description, path, schema, label, heading, caption, ogImage = '/og/record.png' } = Astro.props;
 ---
-<Base title={title} pageTitle={pageTitle} description={description} path={path} ogImage="/og/record.png" schema={schema}>
+<Base title={title} pageTitle={pageTitle} description={description} path={path} ogImage={ogImage} schema={schema}>
   <Nav />
   <main id="main" class="rec">
     <section class="open">
@@ -185,6 +187,12 @@ const { title, pageTitle, description, path, schema, label, heading, caption } =
     .rec .divisions .res { margin-left: auto; }
     .rec .members td:first-child { flex-basis: 100%; }
   }
+
+  /* The way into /record/seat: the words beside a real division. */
+  .rec .take { padding-top: 0; }
+  .rec .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: clamp(36px, 5vw, 80px); align-items: center; }
+  .rec .take p { margin-top: var(--space-3); max-width: 46ch; color: var(--nt-n-220); }
+  .rec .take figcaption { margin-top: var(--space-2); }
 
   /* The two ledgers, offered from the front page as what they are: counts. */
   .rec .ledgers { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); margin-top: clamp(26px, 4vh, 46px); }

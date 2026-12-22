@@ -60,6 +60,7 @@ const here = (h: string) => {
 <style>
   .nav {
     position: sticky; top: 0; z-index: 40;
+    view-transition-name: nav;   /* held still while the page under it changes (base.css) */
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     padding: 12px var(--gutter);
     /* Plain rgba first so a browser without color-mix() (Safari < 16.2,

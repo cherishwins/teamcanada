@@ -26,6 +26,7 @@ will eventually be wrong.
 
 - [The Receipts](https://northerntemper.ca/sources): every figure on the site, its source table, its reference period, and the endpoint serving it
 - [The Record](https://northerntemper.ca/record): every recorded division of the 45th Parliament, every member's ballot, counted; party positions, party-line rates, the party agreement matrix, no adjectives
+- [Take your seat](https://northerntemper.ca/record/seat): vote on real bills in Parliament's own summaries, chosen by a stated rule, and see which parties and which MP voted the same way; nothing is stored or sent
 - [Every division](https://northerntemper.ca/record/divisions): the ledger of divisions, one row per recorded vote with every party's position and dissent count, each linked to the official record
 - [Every member](https://northerntemper.ca/record/members): the ledger of members, one row per MP with ballots cast, party-line rate and every break with their party
 - [Record data](https://northerntemper.ca/api/record.json): the whole record as JSON, rebuilt after each sitting day

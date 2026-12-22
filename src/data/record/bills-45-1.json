@@ -1,0 +1,529 @@
+{
+ "session": "45-1",
+ "maxWords": 150,
+ "bills": {
+  "C-3": {
+   "title": "An Act to amend the Citizenship Act (2025)",
+   "short": null,
+   "sponsor": "lena-metlege-diab",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-3/first-reading",
+   "words": 231
+  },
+  "C-4": {
+   "title": "An Act respecting certain affordability measures for Canadians and another measure",
+   "short": "Making Life More Affordable for Canadians Act",
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-4/first-reading",
+   "words": 101,
+   "summary": [
+    {
+     "t": "Part 1 amends the Income Tax Act to reduce the marginal personal income tax rate on the lowest tax bracket to 14.5% for the 2025 taxation year and to 14% for the 2026 and subsequent taxation years."
+    },
+    {
+     "t": "Part 2 amends the Excise Tax Act and other related Regulations to implement a temporary GST new housing rebate for first-time home buyers."
+    },
+    {
+     "t": "Part 3 repeals Part 1 of the Greenhouse Gas Pollution Pricing Act and the Fuel Charge Regulations."
+    },
+    {
+     "t": "Part 4 amends the Canada Elections Act to make changes to the requirements relating to political parties’ policies for the protection of personal information."
+    }
+   ]
+  },
+  "C-5": {
+   "title": "An Act to enact the Free Trade and Labour Mobility in Canada Act and the Building Canada Act",
+   "short": "One Canadian Economy Act",
+   "sponsor": "dominic-leblanc",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-5/first-reading",
+   "words": 333
+  },
+  "C-6": {
+   "title": "An Act for granting to His Majesty certain sums of money for the federal public administration for the fiscal year ending March 31, 2026",
+   "short": "Appropriation Act No. 1, 2025-26",
+   "sponsor": "shafqat-ali",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-6/third-reading",
+   "words": 31,
+   "summary": [
+    {
+     "t": "This enactment grants the sum of $149,771,149,015 towards defraying charges and expenses of the federal public administration for the fiscal year ending March 31, 2026 that are not otherwise provided for."
+    }
+   ]
+  },
+  "C-7": {
+   "title": "An Act for granting to His Majesty certain sums of money for the federal public administration for the fiscal year ending March 31, 2026",
+   "short": "Appropriation Act No. 2, 2025-26",
+   "sponsor": "shafqat-ali",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-7/third-reading",
+   "words": 31,
+   "summary": [
+    {
+     "t": "This enactment grants the sum of $8,580,271,678 towards defraying charges and expenses of the federal public administration for the fiscal year ending March 31, 2026 that are not otherwise provided for."
+    }
+   ]
+  },
+  "C-15": {
+   "title": "An Act to implement certain provisions of the budget tabled in Parliament on November 4, 2025",
+   "short": "Budget 2025 Implementation Act, No. 1",
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-15/first-reading",
+   "words": 3911
+  },
+  "C-18": {
+   "title": "An Act to implement the Comprehensive Economic Partnership Agreement between Canada and Indonesia",
+   "short": "Canada-Indonesia Comprehensive Economic Partnership Agreement Implementation Act",
+   "sponsor": "maninder-sidhu",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-18/first-reading",
+   "words": 127,
+   "summary": [
+    {
+     "t": "This enactment implements the Comprehensive Economic Partnership Agreement between Canada and Indonesia, done at Ottawa on September 24, 2025. Among other things, it"
+    },
+    {
+     "l": "(a)",
+     "t": "approves the Agreement;"
+    },
+    {
+     "l": "(b)",
+     "t": "provides that no recourse may be taken on the basis of certain provisions of the enactment or any order made under those provisions, or on the basis of the provisions of the Agreement, without the consent of the Attorney General of Canada;"
+    },
+    {
+     "l": "(c)",
+     "t": "provides for payment by Canada of its share of the expenditures associated with the operation of the institutional and administrative aspects of the Agreement; and"
+    },
+    {
+     "l": "(d)",
+     "t": "gives the Governor in Council the power to make orders in accordance with the Agreement."
+    },
+    {
+     "t": "It also makes related amendments to certain Acts to bring them into conformity with Canada’s obligations under the Agreement."
+    }
+   ]
+  },
+  "C-26": {
+   "title": "An Act to authorize certain payments to be made out of the Consolidated Revenue Fund for the purpose of improving housing supply",
+   "short": null,
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-26/first-reading",
+   "words": 25,
+   "summary": [
+    {
+     "t": "This enactment authorizes payments to be made out of the Consolidated Revenue Fund to the provinces and territories for the purpose of improving housing supply."
+    }
+   ]
+  },
+  "C-28": {
+   "title": "An Act to amend the Aeronautics Act and other Acts",
+   "short": "Canadian Space Launch Act",
+   "sponsor": "steven-mackinnon",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-28/first-reading",
+   "words": 265
+  },
+  "C-30": {
+   "title": "An Act to implement certain provisions of the spring economic update tabled in Parliament on April 28, 2026",
+   "short": "Spring Economic Update 2026 Implementation Act",
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-30/first-reading",
+   "words": 778
+  },
+  "C-31": {
+   "title": "A second Act to implement certain provisions of the budget tabled in Parliament on November 4, 2025",
+   "short": "Budget 2025 Implementation Act, No. 2",
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-31/first-reading",
+   "words": 2207
+  },
+  "C-39": {
+   "title": "An Act respecting certain measures to strengthen the economy",
+   "short": "Building Canada Strong Act",
+   "sponsor": "steven-mackinnon",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-39/first-reading",
+   "words": 2075
+  },
+  "C-41": {
+   "title": "An Act to amend the Criminal Code and An Act to amend the Criminal Code (medical assistance in dying) and to make related amendments to other Acts",
+   "short": "Medical Assistance in Dying Safeguards Act",
+   "sponsor": "sean-fraser",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-41/first-reading",
+   "words": 262
+  },
+  "C-43": {
+   "title": "An Act to implement certain provisions of the budget tabled in Parliament on November 5, 2026",
+   "short": "Budget 2026 Implementation Act, No. 1",
+   "sponsor": "francois-philippe-champagne",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-43/first-reading",
+   "words": 4220
+  },
+  "C-44": {
+   "title": "An Act for granting to His Majesty certain sums of money for the federal public administration for the fiscal year ending March 31, 2027",
+   "short": "Appropriation Act No. 4, 2026-27",
+   "sponsor": "shafqat-ali",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-44/third-reading",
+   "words": 31,
+   "summary": [
+    {
+     "t": "This enactment grants the sum of $22,128,874,998 towards defraying charges and expenses of the federal public administration for the fiscal year ending March 31, 2027 that are not otherwise provided for."
+    }
+   ]
+  },
+  "C-218": {
+   "title": "An Act to amend the Criminal Code (medical assistance in dying)",
+   "short": null,
+   "sponsor": "tamara-jansen",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-218/first-reading",
+   "words": 30,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to provide that a mental disorder is not a grievous and irremediable medical condition for which a person could receive medical assistance in dying."
+    }
+   ]
+  },
+  "C-220": {
+   "title": "An Act to amend the Criminal Code (immigration status in sentencing)",
+   "short": null,
+   "sponsor": "michelle-rempel",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-220/first-reading",
+   "words": 35,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to provide that, in imposing a sentence on an offender who is not a Canadian citizen, a court must not take into consideration the offender’s immigration status in Canada."
+    }
+   ]
+  },
+  "C-222": {
+   "title": "An Act to amend the Employment Insurance Act and the Canada Labour Code (death of a child)",
+   "short": "Relieving Grieving Parents of an Administrative Burden Act (Evan's Law)",
+   "sponsor": "terry-beech",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-222/first-reading",
+   "words": 116,
+   "summary": [
+    {
+     "t": "This enactment amends the Employment Insurance Act to provide that a person to whom employment insurance benefits are payable to care for a newborn child or a child placed with them for the purpose of adoption remains eligible to receive those benefits even if the child dies during the benefit period. It also amends the Canada Labour Code to provide that an employee who is entitled to maternity leave or to parental leave to care for a newborn child or a child who is in their care for the purpose of adoption remains entitled to the maternity leave or the parental leave even if the child dies during the period for which leave has been granted."
+    }
+   ]
+  },
+  "C-225": {
+   "title": "An Act to amend the Criminal Code",
+   "short": null,
+   "sponsor": "frank-caputo",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-225/first-reading",
+   "words": 133,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code in order to:"
+    },
+    {
+     "l": "(a)",
+     "t": "create specific offences in respect of intimate partner violence and to prohibit a peace officer from releasing a person arrested for an intimate partner offence if the person has committed an intimate partner offence in the preceding five years or is at large on a release order in respect of an intimate partner offence;"
+    },
+    {
+     "l": "(b)",
+     "t": "allow a court to order that an accused charged with an offence involving intimate partner violence be taken into custody for a risk-of-reoffending assessment at any stage of proceedings; and"
+    },
+    {
+     "l": "(c)",
+     "t": "increase the detention period of things seized under section 490 of the Act from three months to one year and to provide for circumstances in which notices to the person from whom the thing was seized may be dispensed with."
+    }
+   ]
+  },
+  "C-226": {
+   "title": "An Act respecting the development of a national framework to improve food price transparency",
+   "short": null,
+   "sponsor": "gurbux-saini",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-226/first-reading",
+   "words": 29,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national framework respecting grocery pricing and unit price display practices. It also sets out reporting requirements in relation to the framework."
+    }
+   ]
+  },
+  "C-227": {
+   "title": "An Act to establish a national strategy on housing for young Canadians",
+   "short": "National Strategy on Housing for Young Canadians Act",
+   "sponsor": "braedon-clark",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-227/first-reading",
+   "words": 37,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national strategy on housing for young Canadians to ensure they have greater access to affordable and secure housing. It also provides for reporting requirements in respect of the strategy."
+    }
+   ]
+  },
+  "C-228": {
+   "title": "An Act to amend the Department of Foreign Affairs, Trade and Development Act (prior review of treaties by Parliament)",
+   "short": null,
+   "sponsor": "mario-simard",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-228/first-reading",
+   "words": 38,
+   "summary": [
+    {
+     "t": "This enactment amends the Department of Foreign Affairs, Trade and Development Act to add certain requirements for the tabling in Parliament of documents relating to treaties entered into by the Minister of Foreign Affairs on behalf of Canada."
+    }
+   ]
+  },
+  "C-231": {
+   "title": "An Act to amend the Youth Criminal Justice Act",
+   "short": "For the Friends of David Law",
+   "sponsor": "luc-berthold",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-231/first-reading",
+   "words": 91,
+   "summary": [
+    {
+     "t": "This enactment amends the Youth Criminal Justice Act in order to"
+    },
+    {
+     "l": "(a)",
+     "t": "clarify the measures governing addiction treatment programs for young persons;"
+    },
+    {
+     "l": "(b)",
+     "t": "enable, in some cases, the youth justice court that finds a young person guilty of an offence to delay sentencing to enable the young person to participate in an addiction treatment program;"
+    },
+    {
+     "l": "(c)",
+     "t": "enable the youth justice court to include in certain orders the condition of attending an addiction treatment program; and"
+    },
+    {
+     "l": "(d)",
+     "t": "provide that failing or refusing to comply with such a condition cannot by itself result in a custodial sentence."
+    }
+   ]
+  },
+  "C-232": {
+   "title": "An Act to amend the Corrections and Conditional Release Act (maximum security offenders)",
+   "short": null,
+   "sponsor": "tony-baldinelli",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-232/first-reading",
+   "words": 49,
+   "summary": [
+    {
+     "t": "This enactment amends the Corrections and Conditional Release Act to require that inmates who have been found to be dangerous offenders or convicted of more than one first degree murder be assigned a security classification of maximum and confined in a maximum security penitentiary or area in a penitentiary."
+    }
+   ]
+  },
+  "C-233": {
+   "title": "An Act to amend the Export and Import Permits Act",
+   "short": null,
+   "sponsor": "jenny-kwan",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-233/first-reading",
+   "words": 215
+  },
+  "C-237": {
+   "title": "An Act to amend the Fisheries Act (Atlantic groundfish fisheries)",
+   "short": null,
+   "sponsor": "jonathan-rowe",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-237/first-reading",
+   "words": 132,
+   "summary": [
+    {
+     "t": "This enactment amends the Fisheries Act in order to provide measures for the management of Atlantic groundfish fisheries, including the harmonization, across Atlantic provinces, of close times in Canadian fisheries waters of the Atlantic Ocean that are used for recreational fishing of groundfish."
+    },
+    {
+     "t": "It also amends the reporting obligations of the Minister of Fisheries and Oceans in respect of the administration and enforcement of the provisions of the Act, and adds a matter in relation to which certain persons may be required to provide information or keep records or other documents under the Act."
+    },
+    {
+     "t": "Finally, it requires that the Minister of Fisheries and Oceans develop a monitoring system to record, by species, the number of fish that are caught, as well as the time at which and place where they are caught."
+    }
+   ]
+  },
+  "C-238": {
+   "title": "An Act to amend the Criminal Code (restitution orders)",
+   "short": null,
+   "sponsor": "viviane-lapointe",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-238/first-reading",
+   "words": 37,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to set out certain types of damages for which a restitution order may be made to certain persons who provide front-line services, including emergency and victim support services, to a community."
+    }
+   ]
+  },
+  "C-241": {
+   "title": "An Act to establish a national strategy respecting flood and drought forecasting",
+   "short": "National Strategy on Flood and Drought Forecasting Act",
+   "sponsor": "tatiana-auguste",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-241/first-reading",
+   "words": 24,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national strategy to provide key stakeholders with the information they need to forecast floods and droughts."
+    }
+   ]
+  },
+  "C-242": {
+   "title": "An Act to amend the Criminal Code and the Department of Justice Act",
+   "short": "Jail Not Bail Act",
+   "sponsor": "arpan-khanna",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-242/first-reading",
+   "words": 349
+  },
+  "C-243": {
+   "title": "An Act to amend the Corrections and Conditional Release Act (parole review)",
+   "short": null,
+   "sponsor": "kerry-diotte",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-243/first-reading",
+   "words": 72,
+   "summary": [
+    {
+     "t": "This enactment amends the Corrections and Conditional Release Act to provide that, in the case of an offender who is serving a sentence for first degree murder or second degree murder, parole is reviewed in accordance with the statutory time frames — not on application by the offender — once the Board has decided not to grant day or full parole to the offender or to cancel or terminate the offender’s parole."
+    }
+   ]
+  },
+  "C-244": {
+   "title": "An Act to amend the Canadian Environmental Protection Act, 1999 and the Wrecked, Abandoned or Hazardous Vessels Act",
+   "short": "Clean Coasts Act",
+   "sponsor": "patrick-weiler",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-244/first-reading",
+   "words": 34,
+   "summary": [
+    {
+     "t": "This enactment amends the Canadian Environmental Protection Act, 1999 and the Wrecked, Abandoned or Hazardous Vessels Act to enhance the protection of marine areas by providing for increased liability for damage to marine areas."
+    }
+   ]
+  },
+  "C-245": {
+   "title": "An Act to amend the Canadian Multiculturalism Act (non-application in Quebec)",
+   "short": null,
+   "sponsor": "xavier-barsalou-duval",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-245/first-reading",
+   "words": 16,
+   "summary": [
+    {
+     "t": "This enactment amends the Canadian Multiculturalism Act to provide that it does not apply in Quebec."
+    }
+   ]
+  },
+  "C-246": {
+   "title": "An Act to amend the Criminal Code (consecutive sentences for sexual offences)",
+   "short": null,
+   "sponsor": "rachael-harder",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-246/first-reading",
+   "words": 16,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to require that sentences for sexual offences be served consecutively."
+    }
+   ]
+  },
+  "C-247": {
+   "title": "An Act to amend the Canada Labour Code",
+   "short": null,
+   "sponsor": "leah-gazan",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-247/first-reading",
+   "words": 55,
+   "summary": [
+    {
+     "t": "This enactment repeals the section of the Canada Labour Code that authorizes the Minister of Labour to take measures to promote conditions favourable to the settlement of an industrial dispute or difference, including referring any question to the Canada Industrial Relations Board or directing the Board to take any measure that the Minister considers necessary."
+    }
+   ]
+  },
+  "C-255": {
+   "title": "An Act to amend the Criminal Code (mischief — religious property)",
+   "short": null,
+   "sponsor": "kelly-block",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-255/first-reading",
+   "words": 16,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to increase the punishment for mischief relating to religious property."
+    }
+   ]
+  },
+  "C-261": {
+   "title": "An Act to amend the Old Age Security Act (amount of full pension)",
+   "short": null,
+   "sponsor": "claude-debellefeuille",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-261/first-reading",
+   "words": 59,
+   "summary": [
+    {
+     "t": "This enactment amends the Old Age Security Act to increase the amount of the full pension to which all pensioners aged 65 or older are entitled by 10% and to raise the exemption for a person’s employment income or self-employed earnings that is taken into account in determining the amount of the guaranteed income supplement from $5,000 to $6,500."
+    }
+   ]
+  },
+  "C-264": {
+   "title": "An Act to repeal certain restrictions on shipping",
+   "short": null,
+   "sponsor": "david-mckenzie",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-264/first-reading",
+   "words": 8,
+   "summary": [
+    {
+     "t": "This enactment repeals the Oil Tanker Moratorium Act."
+    }
+   ]
+  },
+  "C-266": {
+   "title": "An Act to establish a national framework respecting skilled trades and labour mobility",
+   "short": "National Framework on Skilled Trades and Labour Mobility Act",
+   "sponsor": "parm-bains",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-266/first-reading",
+   "words": 28,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national framework for the recognition of skilled trades, harmonization of credential recognition and mobility of skilled trades workers in Canada."
+    }
+   ]
+  },
+  "C-267": {
+   "title": "An Act to establish a national framework to promote the durability of electronic products and essential home appliances",
+   "short": "National Framework on the Durability of Electronic Products and Essential Home Appliances Act",
+   "sponsor": "abdelhaq-sari",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-267/first-reading",
+   "words": 31,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national framework on the durability and repairability of electronic products and essential home appliances. It also sets out reporting requirements respecting the framework."
+    }
+   ]
+  },
+  "C-269": {
+   "title": "An Act to amend the Income Tax Act (heat recovery tax credit)",
+   "short": null,
+   "sponsor": "greg-mclean",
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-269/first-reading",
+   "words": 36,
+   "summary": [
+    {
+     "t": "This enactment amends the Income Tax Act to provide a tax credit to certain businesses that acquire qualifying heat recovery equipment to recover heat produced by industrial processes and convert it in order to generate energy."
+    }
+   ]
+  },
+  "S-210": {
+   "title": "An Act respecting Ukrainian Heritage Month",
+   "short": "Ukrainian Heritage Month Act",
+   "sponsor": null,
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/S-210/third-reading",
+   "words": 11,
+   "summary": [
+    {
+     "t": "This enactment designates the month of September as \"Ukrainian Heritage Month\"."
+    }
+   ]
+  },
+  "S-211": {
+   "title": "An Act respecting a national framework on sports betting advertising",
+   "short": "National Framework on Sports Betting Advertising Act",
+   "sponsor": null,
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/S-211/third-reading",
+   "words": 67,
+   "summary": [
+    {
+     "t": "This enactment provides for the development of a national framework to regulate sports betting advertising in Canada and to set national standards for the prevention of risk for persons negatively impacted. It also provides for the Canadian Radio-television and Telecommunications Commission to review its regulations and policies to assess their adequacy and effectiveness in reducing the incidence of harms resulting from the proliferation of sports betting advertising."
+    }
+   ]
+  },
+  "S-233": {
+   "title": "An Act to amend the Criminal Code (assault against persons who provide health services and first responders)",
+   "short": null,
+   "sponsor": null,
+   "text": "https://www.parl.ca/DocumentViewer/en/45-1/bill/S-233/third-reading",
+   "words": 41,
+   "summary": [
+    {
+     "t": "This enactment amends the Criminal Code to require a court to consider the fact that the victim of an assault is a person who provides health services or a first responder to be an aggravating circumstance for the purposes of sentencing."
+    }
+   ]
+  }
+ }
+}

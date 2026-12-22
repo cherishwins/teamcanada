@@ -1,0 +1,28 @@
+---
+/**
+ * One division of the House, standing still. Drawn on the server from the
+ * same geometry /record/seat animates (lib/chamber.ts), as two paths rather
+ * than 340 elements: about 2 kB gzipped, no script, no image request.
+ *
+ * It carries no lettering, because lettering inside a scaled SVG shrinks with
+ * it and would be unreadable on a phone. The caption beside it does the
+ * talking, and `label` says the same to a screen reader.
+ */
+import { plan, type Bench } from '../lib/chamber';
+interface Props { benches: Bench[]; label: string; divided?: boolean }
+const { benches, label, divided = true } = Astro.props;
+const W = 720, H = 400;
+const p = plan(benches, W, H, divided);
+const f = (n: number) => +n.toFixed(1);
+const squares = (dim: boolean) => p.slots.filter((s) => (s.side === 'A') === dim)
+  .map((s) => `M${f(s.x)} ${f(s.y)}h${f(p.size)}v${f(p.size)}h-${f(p.size)}z`).join('');
+---
+<svg class="division" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <path d={squares(false)} fill="currentColor" />
+  <path d={squares(true)} fill="none" stroke="currentColor" stroke-opacity=".5" />
+  <rect x={f(p.you.x)} y={f(p.you.y)} width={f(p.you.size)} height={f(p.you.size)} fill="var(--nt-red)" />
+</svg>
+
+<style>
+  .division { width: 100%; height: auto; }
+</style>

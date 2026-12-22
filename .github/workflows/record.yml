@@ -48,6 +48,7 @@ jobs:
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
       digest: ${{ steps.diff.outputs.digest }}
+      bills: ${{ steps.diff.outputs.bills }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,11 +66,18 @@ jobs:
       - name: Fetch new divisions
         run: node tools/record/fetch.cjs
 
+      # Parliament's own summary of any bill newly voted on at second reading,
+      # for /record/seat. A bill parl.ca will not serve today is left out with
+      # a warning, listed on the page as unread, and tried again tomorrow.
+      - name: Read new bills
+        run: node tools/record/bills.cjs
+
       - name: Anything new?
         id: diff
         run: |
           if git diff --quiet -- src/data/record; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
           echo "digest=$(node tools/record/fetch.cjs --digest)" >> "$GITHUB_OUTPUT"
+          echo "bills=$(node tools/record/bills.cjs --digest)" >> "$GITHUB_OUTPUT"
 
       # The build is the gate: every build checker runs against the new snapshot.
       - name: Build with the new snapshot
@@ -102,12 +110,20 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # No npm install in this job. fetch.cjs needs only Node's built-ins.
+      # No npm install in this job. fetch.cjs and bills.cjs need only Node's
+      # built-ins. parl.ca refuses requests at random, so the bills file may
+      # come back short here; then the committed one stands and only the
+      # snapshot is published. The page renders either way.
       - name: Fetch again and match what was built
         id: same
         if: needs.fetch.outputs.changed == 'true'
         run: |
           node tools/record/fetch.cjs
+          node tools/record/bills.cjs
+          if [ "$(node tools/record/bills.cjs --digest)" != "${{ needs.fetch.outputs.bills }}" ]; then
+            echo "::notice::The bills differ from what was built; keeping the committed file."
+            git checkout -- src/data/record/bills-*.json
+          fi
           digest=$(node tools/record/fetch.cjs --digest)
           if [ "$digest" = "${{ needs.fetch.outputs.digest }}" ]; then
             echo "match=true" >> "$GITHUB_OUTPUT"
@@ -122,6 +138,7 @@ jobs:
           git config user.name "record[bot]"
           git config user.email "record-bot@northerntemper.ca"
           git add src/data/record
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "record: $(node tools/record/fetch.cjs --count) divisions on record as of $(date -u +%Y-%m-%d)"
           # A human merge can land while the build runs. The bot's change
           # touches only src/data/record, so a rebase cannot conflict.
