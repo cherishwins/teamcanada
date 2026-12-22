@@ -28,6 +28,22 @@ const seatArt = (() => {
   const sq = (s) => `<rect x="${s.x}" y="${s.y}" width="${p.size}" height="${p.size}" ${s.side === 'A' ? 'fill="none" stroke="#848484"' : 'fill="#fff"'}/>`;
   return `<svg style="position:absolute;right:68px;top:128px;z-index:2" width="560" height="330" viewBox="0 0 560 330">${p.slots.map(sq).join('')}<rect x="${p.you.x}" y="${p.you.y}" width="${p.you.size}" height="${p.you.size}" fill="#C8102E"/></svg>`;
 })();
+// Alberta's divisions as the page draws them: as wide as their vote, as tall as their share to remain.
+const alberta = loadTs('alberta');
+const albertaArt = (() => {
+  const W = 430, H = 250, gap = 12, per = (W - 2 * gap) / alberta.SUMMARY.valid;
+  let x = 0;
+  const bars = alberta.AREAS.map((a) => {
+    const out = a.divisions.map((d) => {
+      const w = (d.votes[9][0] + d.votes[9][1]) * per, h = alberta.remain(d) * H, at = x.toFixed(2);
+      x += w;
+      return `<rect x="${at}" y="0" width="${(w - 1).toFixed(2)}" height="${H}" fill="#3A3A3A"/><rect x="${at}" y="${(H - h).toFixed(2)}" width="${(w - 1).toFixed(2)}" height="${h.toFixed(2)}" fill="#fff"/>`;
+    }).join('');
+    x += gap;
+    return out;
+  }).join('');
+  return `<svg style="position:absolute;right:68px;top:150px;z-index:2" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}<rect y="${H / 2 - 1}" width="${W}" height="2" fill="#000"/></svg>`;
+})();
 const { getWater, getTrade, getProvinces, tradeLead, tradeName } = loadTs('sources');
 const { bill, big } = loadTs('calculator');
 const { C5_RETAINED_GDP, N_RESORPTION, TAILINGS_SECURED_PCT, TAILINGS_SECURITY, WHEY_SURTAX, MERX_NATIONAL } = loadTs('figures');
@@ -77,6 +93,8 @@ async function buildCards(){
  {slug:'seat',      label:'The record · your seat', title:'Take\nyour seat', art:seatArt,
   line:'Real bills. Vote, and watch the House divide around you.', stat:'Yea or Nay', statk:'how would you have voted?',
   alt:'Northern Temper share card, black: \u201cTake your seat\u201d. The House of Commons divided to two sides, one white square for each member and one red square for you. Real bills. Vote, and watch the House divide around you.'},
+ {slug:'alberta',   label:'The record \u00b7 Alberta', title:'Alberta\nchose Canada', art:albertaArt,
+  line:'Every division, as wide as its vote.', stat:`${alberta.SUMMARY.stayed} of ${alberta.SUMMARY.divisions}`, statk:`divisions to remain, ${cpDate(alberta.HELD)}`},
  // The sum of every read's counted length (check-figures holds each to its article).
  {slug:'read',      label:'The reads', title:"Read the\nhomework",
   line:'Every claim, laid out in full, with sources.', stat:words, statk:'words, sourced'},

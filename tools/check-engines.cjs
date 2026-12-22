@@ -98,6 +98,20 @@ async function everyPage(browser, name, options) {
   if (faded) bad(`${faded} revealed blocks stay faded`);
   await shot('home-seat');
 
+  // Alberta: the columns stand as tall as their share, and picking one marks it and says so.
+  await go('/record/alberta');
+  await page.waitForTimeout(1800);
+  await page.selectOption('#ed', { label: 'Central Peace-Notley' });
+  await page.waitForTimeout(300);
+  const ab = await page.evaluate(() => {
+    const cols = [...document.querySelectorAll('.cols i')], me = document.querySelectorAll('.cols .me');
+    return { n: cols.length, thin: Math.min(...cols.map((c) => c.getBoundingClientRect().width)), short: Math.min(...cols.map((c) => c.getBoundingClientRect().height)), me: me.length, red: me[0] && getComputedStyle(me[0]).backgroundImage.includes('200, 16, 46'), says: document.getElementById('ed-line').textContent };
+  });
+  if (ab.n !== 87 || ab.thin < 2 || ab.short < 100) bad(`the divisions are not drawn: ${ab.n}, the narrowest ${ab.thin.toFixed(1)}px, the shortest ${ab.short.toFixed(0)}px`);
+  if (ab.me !== 1 || !ab.red || !ab.says.startsWith('Central Peace-Notley: 6,409')) bad(`picking a division did not mark it: ${ab.me}, "${ab.says}"`);
+  await page.evaluate(() => document.querySelector('.ab-draw').scrollIntoView({ behavior: 'instant' }));
+  await shot('alberta');
+
   await go('/record');
   await shot('record', { fullPage: false });
   if (await page.locator('.nav .toggle').isVisible()) {
@@ -163,6 +177,12 @@ async function playSeat(browser, name, options, reducedMotion) {
   if (p.white < 0.03 || p.red < 50) bad(`the divided chamber is not drawn (${(p.white * 100).toFixed(1)}% white, ${p.red} red)`);
   if (!calm) await shot('seat-1');
 
+  // A quick reader taps while the page is still gliding to the next bill.
+  const hurry = async () => {
+    await page.evaluate((ms) => { document.getElementById('next').click(); return new Promise((r) => { setTimeout(() => { document.querySelector('[data-vote="A"]').click(); r(); }, ms); }); }, 250);
+    await settle();
+    if (!(await page.evaluate(readable, 'article.q.on .mine'))) bad('a quick tap leaves the result hidden');
+  };
   const ballots = ['N', 'Y', 'A', 'Y', 'N'];
   for (const v of ballots) {
     // A reader goes down the table before going on; the next question must come back up.
@@ -176,6 +196,7 @@ async function playSeat(browser, name, options, reducedMotion) {
     await settle();
     await checkCount();
   }
+  if (!calm) for (let i = 0; i < 4; i++) { await page.evaluate(() => scrollBy({ top: 400, behavior: 'instant' })); await hurry(); }
   await page.click('#tally');
   await settle();
   if (!(await page.evaluate(readable, '#verdict'))) bad('the verdict is hidden behind something');

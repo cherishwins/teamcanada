@@ -9,6 +9,7 @@ import {
 } from '../lib/figures';
 import { getProvinces } from '../lib/sources';
 import { bill, big } from '../lib/calculator';
+import { SUMMARY as AB } from '../lib/alberta';
 
 /** 0.035 → "3.5%", as /calculator prints its rates. */
 const pct = (x: number) => `${Number((x * 100).toFixed(1))}%`;
@@ -169,6 +170,7 @@ const receipts: [string, string][] = [
           <hr class="nt-rule" />
           <h2 class="nt-display md">Alberta walks. Dollarized. <em>The bill comes due.</em></h2>
           <p class="nt-lede rv">Premise: Alberta passes a referendum, negotiates secession under the framework of the 1998 Supreme Court <em>Reference re Secession of Quebec</em>, and adopts the U.S. dollar.</p>
+          <p class="nt-caption rv">Written before the vote. On October 19, 2026, Albertans were asked, and {(AB.share * 100).toFixed(2)}% of valid votes were to remain. <a href="/record/alberta">Every division, counted</a>.</p>
           <div class="prose">
             <p class="rv">Trevor Tombe at the University of Calgary — the most cited economist on Canadian fiscal federalism, and a member of the Alberta government&#x27;s own AlbertaNext panel — has modelled this. Even a modest 5% increase in trade frictions with the rest of Canada lops <strong>roughly 4% off Alberta&#x27;s GDP</strong>, about <strong>$20 billion a year</strong>, or <strong>$3,900 per Albertan, every year, forever</strong>. At an 8% non-tariff barrier — entirely realistic given how interprovincial trade actually works — the loss climbs to $30 billion a year, 6% of GDP.</p>
           </div>

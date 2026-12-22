@@ -5,6 +5,7 @@ import Stat from '../../components/Stat.astro';
 import Division from '../../components/Division.astro';
 import { compute, PARTY_NAMES } from '../../lib/record';
 import { paper, benchesOf } from '../../lib/seat';
+import { SUMMARY as AB } from '../../lib/alberta';
 import { datasetSchema, DATASETS } from '../../lib/schema';
 
 /**
@@ -129,7 +130,7 @@ const key = r.parties.map((p) => (party(p) ? `${party(p).name} (${party(p).abbr}
     <div class="nt-wrap">
       <div class="nt-label">The ledgers</div>
       <hr class="nt-rule" />
-      <h2 class="nt-display md" style="max-width:20ch;">Every row, as the House recorded it.</h2>
+      <h2 class="nt-display md" style="max-width:20ch;">Every row, as it was recorded.</h2>
       <div class="ledgers">
         <a href="/record/divisions">
           <div class="n">{S.divisions}</div>
@@ -140,6 +141,11 @@ const key = r.parties.map((p) => (party(p) ? `${party(p).name} (${party(p).abbr}
           <div class="n">{r.members.length}</div>
           <div class="k">Every member</div>
           <p class="d">Party, riding, ballots cast, party-line rate, and every division where they broke with their party.</p>
+        </a>
+        <a href="/record/alberta">
+          <div class="n">{AB.stayed} of {AB.divisions}</div>
+          <div class="k">Alberta chose Canada</div>
+          <p class="d">The referendum of October 19, 2026: every electoral division, all ten questions, from the official results.</p>
         </a>
       </div>
     </div>

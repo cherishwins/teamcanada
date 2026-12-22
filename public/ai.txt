@@ -32,3 +32,4 @@ Data: https://northerntemper.ca/api/trade.json
 Data: https://northerntemper.ca/api/provinces.json
 Data: https://northerntemper.ca/api/water.json
 Data: https://northerntemper.ca/api/record.json
+Data: https://northerntemper.ca/api/alberta.json
