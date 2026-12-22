@@ -401,8 +401,12 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   **A red here is not a flake until it is explained.** `/record/seat` shuffles
   its bills, so a run sees a different paper each time; one device in one run
   said the result of a vote was hidden, and it was a real fault (a quick tap
-  during the glide to the next bill, 6 of 14 on a small phone). It was found
-  by voting on every bill, then by tapping fast, not by running CI again.
+  during the glide to the next bill, 6 of 14 on a small phone). The first fix
+  passed 168 fast taps and was still wrong; the engine check, taught to tap
+  fast, went red on the next PR. What found the rest was the real `playSeat`
+  run twelve at once, with every scroll logged. Two rules came of it: **send a
+  moving page to a computed place, never stop it where it seems to be**, and
+  **`scrollend` for an earlier scroll arrives after the next one has started**.
 - `tools/check-sitemap.cjs` — the sitemap and the pages' robots meta must
   agree (every `.html` the build writes, not only `index.html`: `404.html`
   answered 200 at its own filename, indexable, until the generic `.html`

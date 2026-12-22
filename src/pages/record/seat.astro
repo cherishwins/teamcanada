@@ -397,19 +397,36 @@ const description =
   let order: number[] = [], at = 0, mine: string[] = [];
   const cast = () => mine.filter((v) => v === 'Y' || v === 'N').length;
 
+  let glide = 0, goal = 0, shown: HTMLElement | null = null, until = 0;
+  addEventListener('scrollend', () => {
+    // The end of an earlier scroll is reported late, after this one has begun: only arriving counts.
+    if (Math.abs(scrollY - goal) < 2) glide = 0;
+    // The browser scrolls by itself too, as when a key moves to a button. Look again
+    // once it rests, unless the reader has taken over.
+    if (shown && performance.now() < until) place(shown);
+  });
+  for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, () => { shown = null; }, { passive: true, capture: true });
   /** Move focus to what changed, and scroll only if a reader could not see it: on a phone the chamber covers the top and the buttons the foot. */
   function settle(el: HTMLElement) {
     el.focus({ preventScroll: true });
+    shown = el; until = performance.now() + 2000;
+    place(el);
+  }
+  function place(el: HTMLElement) {
     const stage = $('stage'), narrow = getComputedStyle(stage.parentElement!).display !== 'grid';
     const head = document.querySelector<HTMLElement>('.nav')!.offsetHeight + (narrow ? stage.offsetHeight : 0);
     const foot = innerHeight - $('bar').offsetHeight, r = el.getBoundingClientRect();
-    // In view already, but perhaps only passing through: a quick tap lands while
-    // the page is still gliding to the bill, and the glide would carry it off.
-    if (r.top >= head && r.bottom <= foot) return scrollTo({ top: scrollY, behavior: 'instant' });
+    // In view is good enough only when the page is still. A quick tap lands while
+    // it is gliding to the bill, and stopping it there is a race: the browser may
+    // already be some pixels further on. Send it to the right place instead.
+    if (performance.now() > glide && r.top >= head && r.bottom <= foot) return;
     // The whole question if it fits, else the line itself.
     let by = panel.getBoundingClientRect().top - head;
     if (r.bottom - by > foot) by = r.top - head - 16;
-    scrollBy({ top: by, behavior: still.matches ? 'auto' : 'smooth' });
+    if (Math.abs(by) < 1) return;
+    if (!still.matches) glide = performance.now() + 2000;
+    goal = scrollY + by;
+    scrollTo({ top: goal, behavior: still.matches ? 'auto' : 'smooth' });
   }
 
   function deal(focus = true) {
