@@ -253,6 +253,20 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   `notes/the-last-switch-canada.md` (Canada's record) are the two research
   files behind Paper No. 07. `notes/the-model-comes-home-pensions.md` and
   `notes/the-model-comes-home-infrastructure.md` are the same for No. 08.
+- `tools/watch.cjs` + `.github/workflows/watch.yml` — **a failure in the
+  background opens an issue, and the next success closes it.** Daily: any
+  `reviewBy` in `figures.ts` within 30 days or passed (one issue per figure,
+  with its `reviewNote` as the to-do), and whether `main`'s head carries a
+  successful Vercel status 45 minutes after its commit. After every run of
+  `record`, `weekly`, and `verify` on `main` (never a PR's): a failure opens
+  or comments on that workflow's issue. All three silent failures of December
+  2026 (the record bot red for 24 days, Vercel not building for three weeks,
+  four review dates found only when they broke the build) would each have
+  opened one on its first day. Issues carry the `watch` label and a
+  `<!-- watch:KEY -->` marker, which is how the script finds its own; do not
+  edit the marker out. `DRY_RUN=1 node tools/watch.cjs daily` reads the real
+  repo and writes nothing; it was run against forced failures of all three
+  kinds before it shipped.
 - `.github/dependabot.yml` — monthly PRs for GitHub Actions and npm, grouped.
   Every action sat on a major whose Node runtime GitHub had retired, and the
   adapter trailed a release that fixed a bug `vercel.json` works around, with
@@ -1551,7 +1565,14 @@ days, `publish` commits one dated line to `.github/heartbeat`. **Daily rebuild
 is one secret away**: with a Vercel Deploy Hook stored as
 `VERCEL_DEPLOY_HOOK`, `publish` requests a rebuild on every morning with no new
 division, so build-time figures are never more than a day old. Until the owner
-creates it, the step says so in the run log.
+creates it, the step says so in the run log. **It has to be made by hand:**
+no session can create one (the Vercel connector has no deploy-hook tool) or
+store a repository secret (the session's GitHub proxy refuses the Actions
+secrets API). Vercel: jpandajames/teamcanada → Settings → Git → Deploy Hooks,
+name `daily-record`, branch `main`; then GitHub: Settings → Secrets and
+variables → Actions → New repository secret, `VERCEL_DEPLOY_HOOK`, the URL.
+Never paste the URL into a chat, an issue or a commit: anyone holding it can
+trigger production builds.
 
 **The share card's figure is counted and dated, never typed.** `generate-og`
 reads `compute()` at generation time and prints "99.9% · party-line, 174

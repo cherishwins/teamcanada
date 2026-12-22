@@ -1,0 +1,66 @@
+# Opens a GitHub issue when something that keeps the site true stops, and
+# closes it when it starts again. GitHub emails the repo's watchers on every
+# new issue, so a failure reaches a person instead of waiting to be found.
+# What it watches and why is in tools/watch.cjs.
+#
+# Safety: the workflow_run job runs on the default branch's code (that is
+# what workflow_run always checks out) and never on a PR's. The run's branch
+# name reaches the script as an env variable, never interpolated into a
+# shell line, because a branch name is text anyone opening a PR chooses.
+name: watch
+
+on:
+  schedule:
+    - cron: '41 7 * * *' # daily, after the record bot (06:23) has had time to finish
+  workflow_dispatch:
+  workflow_run:
+    workflows: [record, weekly, verify]
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+  statuses: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  after-run:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Raise or settle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WF_NAME: ${{ github.event.workflow_run.name }}
+          WF_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WF_URL: ${{ github.event.workflow_run.html_url }}
+          WF_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          WF_EVENT: ${{ github.event.workflow_run.event }}
+        run: node tools/watch.cjs run
+
+  daily:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # esbuild, so the script reads figures.ts through the same loader the
+      # build uses rather than a regex over TypeScript.
+      - run: npm ci
+      - name: Review dates and the deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/watch.cjs daily
