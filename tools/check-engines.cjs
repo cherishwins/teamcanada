@@ -143,6 +143,13 @@ const readable = (sel) => {
   return !!hit && (hit === e || e.contains(hit));
 };
 
+/** Where everything stood, for a failure nobody can watch happen. */
+const where = (sel) => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)}-${Math.round(r.bottom)}`; };
+  const e = document.querySelector(sel), r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + 20, r.top + Math.min(12, r.height / 2));
+  return `(line ${box(e)}, stage ${box(document.getElementById('stage'))}, bar ${box(document.getElementById('bar'))}, screen ${innerHeight}, scrolled ${Math.round(scrollY)}, over it ${hit ? hit.id || hit.className || hit.tagName : 'nothing'}, "${document.querySelector('article.q.on .qt').textContent.trim().slice(0, 40)}")`;
+};
+
 async function playSeat(browser, name, options, reducedMotion) {
   const calm = reducedMotion === 'reduce';
   const { ctx, page, bad, go, shot } = await open(browser, name, { ...options, reducedMotion });
@@ -166,7 +173,7 @@ async function playSeat(browser, name, options, reducedMotion) {
       return { shown: `${document.getElementById('ty').textContent} / ${document.getElementById('tn').textContent}`, table: `Yea ${sum(1)} / Nay ${sum(2)}`, mine: q.querySelector('.mine').textContent };
     });
     if (r.shown !== r.table) bad(`the chamber says "${r.shown}" and the table says "${r.table}"`);
-    if (!(await page.evaluate(readable, 'article.q.on .mine'))) bad('the result of the vote is hidden behind something');
+    if (!(await page.evaluate(readable, 'article.q.on .mine'))) bad(`the result of the vote is hidden behind something ${await page.evaluate(where, 'article.q.on .mine')}`);
     if (!/^You (voted|sat)/.test(r.mine)) bad(`no line for the reader: "${r.mine}"`);
   };
   await checkCount();
@@ -181,7 +188,7 @@ async function playSeat(browser, name, options, reducedMotion) {
   const hurry = async () => {
     await page.evaluate((ms) => { document.getElementById('next').click(); return new Promise((r) => { setTimeout(() => { document.querySelector('[data-vote="A"]').click(); r(); }, ms); }); }, 250);
     await settle();
-    if (!(await page.evaluate(readable, 'article.q.on .mine'))) bad('a quick tap leaves the result hidden');
+    if (!(await page.evaluate(readable, 'article.q.on .mine'))) bad(`a quick tap leaves the result hidden ${await page.evaluate(where, 'article.q.on .mine')}`);
   };
   const ballots = ['N', 'Y', 'A', 'Y', 'N'];
   for (const v of ballots) {
@@ -189,7 +196,7 @@ async function playSeat(browser, name, options, reducedMotion) {
     await page.evaluate(() => scrollBy({ top: 400, behavior: 'instant' }));
     await page.click('#next');
     await settle();
-    if (!(await page.evaluate(readable, 'article.q.on .qt'))) bad('the next question is hidden behind something');
+    if (!(await page.evaluate(readable, 'article.q.on .qt'))) bad(`the next question is hidden behind something ${await page.evaluate(where, 'article.q.on .qt')}`);
     // On a phone the buttons ride the foot of the screen, whatever the length of the bill.
     if (options.viewport.width < 820 && !(await page.evaluate(reachable, `[data-vote="${v}"]`))) bad(`the ${v} button is not under a finger`);
     await page.click(`[data-vote="${v}"]`);

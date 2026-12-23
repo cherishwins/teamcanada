@@ -401,8 +401,15 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   **A red here is not a flake until it is explained.** `/record/seat` shuffles
   its bills, so a run sees a different paper each time; one device in one run
   said the result of a vote was hidden, and it was a real fault (a quick tap
-  during the glide to the next bill, 6 of 14 on a small phone). It was found
-  by voting on every bill, then by tapping fast, not by running CI again.
+  during the glide to the next bill, 6 of 14 on a small phone). The first fix
+  passed 168 fast taps and was still wrong; the engine check, taught to tap
+  fast, went red on the next PR. What found the rest was the real `playSeat`
+  run twelve at once, with every scroll logged. Two rules came of it: **send a
+  moving page to a computed place, never stop it where it seems to be**, and
+  **never wait for `scrollend`**: one for an earlier scroll arrives after the
+  next has started, and a glide cut short may send none. The page now looks for
+  itself whether it has stopped. CI's Chrome is newer than the sandbox's, and
+  the version that leaned on `scrollend` passed here and failed there.
 - `tools/check-sitemap.cjs` — the sitemap and the pages' robots meta must
   agree (every `.html` the build writes, not only `index.html`: `404.html`
   answered 200 at its own filename, indexable, until the generic `.html`
@@ -434,6 +441,14 @@ one file serves both colourways. **Never reference them via `<img src>`:**
   still resolve; weekly and on demand, never on a PR (other people's outages
   must not turn a review red). The same workflow runs
   `tools/check-csp-live.cjs` — the CSP against the real vendors on production.
+  **A dead link is usually a moved page: look on the publisher's own site before
+  replacing a source.** Of eight dead citations on 22 December 2026, four had
+  only moved. Cite the issuer's release over a news rewrite; it lasts longer.
+  **`fitforgov.com` (the owner's own domain, linked from `/join` and `/math`)
+  expired on 6 November 2026** and was in its registry's redemption period on
+  22 December. If the owner lets it go, take those links and the two printed
+  `jesse@fitforgov.com` addresses off the site the same day: whoever registers
+  it next gets the traffic and the mail.
 - `.htmlvalidate.json` — config for the HTML validity step in CI.
 - `source-material/` — raw uploads, 107 MB, **not deployed**. Prune or move to
   external storage; it is cloned on every checkout.
@@ -1028,7 +1043,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
                              + The Waiting Discount, Paper No. 02 (4,966)
-                             + Common Barrel, Paper No. 03 (2,675)
+                             + Common Barrel, Paper No. 03 (2,694)
                              + Under the Shield, Paper No. 04 (3,804)
                              + The Protein Leaves as Water, Paper No. 05 (4,838)
                              + The Notice Is Free, Paper No. 06 (2,728)

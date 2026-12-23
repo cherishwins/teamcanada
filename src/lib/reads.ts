@@ -97,7 +97,7 @@ export const READS: ReadMeta[] = [
     blurb: 'Canada ships its crude south to be refined, then buys fuel back. A proposal to own the refinery instead, together: by the producers who fill it, the pensions that fund it, First Nations partners, and any Canadian who wants a share.',
     // Published two days before the Alberta referendum of 19 October 2026 in
     // the present tense; flipped to the past tense on 22 October 2026.
-    published: '2026-10-17', modified: '2026-10-22', words: 2675,
+    published: '2026-10-17', modified: '2026-10-22', words: 2694,
   },
   {
     slug: 'the-waiting-discount', title: 'The Waiting Discount', imprint: paperImprint(2), paper: 2,

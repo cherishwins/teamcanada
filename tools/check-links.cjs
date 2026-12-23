@@ -104,7 +104,7 @@ async function check(url) {
     return { verdict: 'unverifiable', note: `doi.org answered ${r.status}` };
   }
   if (r.status >= 200 && r.status < 400) return { verdict: 'ok' };
-  if ([401, 403, 405, 429, 999].includes(r.status)) return { verdict: 'unverifiable', note: `${r.status} — the host refuses non-browser clients` };
+  if ([401, 403, 405, 406, 429, 999].includes(r.status)) return { verdict: 'unverifiable', note: `${r.status} — the host refuses non-browser clients` };
   if (r.status === 404 || r.status === 410) return { verdict: 'dead', note: String(r.status) };
   return { verdict: 'dead', note: r.error ? `no response (${r.error})` : `${r.status} twice` };
 }
