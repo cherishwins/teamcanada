@@ -102,6 +102,10 @@ async function buildCards(){
   line:'Public domain. Nothing here is behind a payment.', stat:'CC0', statk:'no permission needed'},
  {slug:'join',      label:'The coalition', title:'Put your name\nbehind one country',
   line:'No account. No fee. Free to leave whenever you like.', stat:'∅', statk:'nothing to sign'},
+ // Gander's aircraft on 11 September 2001 (Town of Gander: 34 commercial, 4
+ // military). A count from a finished day; nothing moves it.
+ {slug:'an-honourable-house', label:'A speech, with receipts', title:'An honourable\nhouse',
+  line:'There was a free ride. We\u00a0were\u00a0driving.', stat:'38', statk:'planes to Gander, a town of ten thousand'},
  // The Global Risk Institute's 2024 study, the share of Canadian pension
  // infrastructure held at home; one study's figure, named on the page.
  // Counted from the snapshot cut to 2026 and dated, like the record card.

@@ -1,0 +1,120 @@
+---
+import Read from '../../layouts/Read.astro';
+import Share from '../../components/Share.astro';
+
+/**
+ * A speech, not a paper: it takes no number. The owner approved the wording
+ * as it stands (28 December 2026), so correct a fact against its source and
+ * leave the argument and the voice alone.
+ *
+ * The shape is Mark Antony's: the White House is called honourable three
+ * times, and the speech then says "three times" out loud. Adding or cutting a
+ * refrain makes that sentence untrue.
+ *
+ * It answers a headline, never a people. It concedes what is fair (the trade
+ * complaints, Canada's own tariffs, the slow road to NATO's 2%) before it
+ * asks anything, and it ends on an open door. Keep all three.
+ *
+ * Every claim is in RECEIPTS, in the order a listener hears it. Read against
+ * their sources in December 2026. Four of them can age: the counter-tariffs
+ * ("tariffs of our own"), the Lake Ontario order (in court since December
+ * 2026), the count of NBA floors (a November 2022 report) and NATO's Article 5
+ * ("only once"). If one changes, the speech has a sentence to change with it.
+ *
+ * Left out because no source held them up: 38,000 people at Gander (it was
+ * about 6,600; 33,000 is all of Canada), and the 158 as all lost at Kandahar
+ * (it is the whole Afghanistan mission).
+ */
+const RECEIPTS: { claim: string; note: string; from: [name: string, url: string][] }[] = [
+  { claim: 'The headline, and “for decades”',
+    note: 'White House release, 25 August 2026. The page under it covers vehicle tariffs and quotas, alcohol, dairy, the goods deficit and jet sales.',
+    from: [['White House', 'https://www.whitehouse.gov/releases/2026/08/president-trump-is-finally-ending-canadas-free-ride/']] },
+  { claim: 'Six Americans, and “What took you so long?”',
+    note: 'Bob Anders phoned John Sheardown. The words are as the US State Department’s museum gives them. The six travelled on Canadian passports.',
+    from: [['National Museum of American Diplomacy', 'https://diplomacy.state.gov/argo-and-the-canadian-six/'], ['Global Affairs Canada', 'https://international.gc.ca/gac-amc/history-histoire/ken-taylor.aspx?lang=eng']] },
+  { claim: 'Seventy-nine days, the medal, “Thank you, Canada”',
+    note: 'President Reagan’s remarks, 16 June 1981. Maj. John P. Kline Jr. of the Marine Corps read the inscription in the Rose Garden.',
+    from: [['Reagan Library', 'https://www.reaganlibrary.gov/research/speeches/61681c']] },
+  { claim: 'Thirty-three thousand people',
+    note: 'More than 33,000 passengers on 224 flights diverted to Canadian airports.',
+    from: [['Transport Canada', 'https://tc.canada.ca/en/11-09-2001-four-days-september']] },
+  { claim: 'Thirty-eight planes, a town of ten thousand',
+    note: '34 commercial and 4 military aircraft, about 6,600 people. The town’s population was 9,651.',
+    from: [['Town of Gander', 'https://www.gander.ca/recreation-activities-and-visitors/history']] },
+  { claim: 'The bus drivers',
+    note: 'They left the picket line to meet the planes. The mayor of the day said they volunteered their time for five days.',
+    from: [['The Canadian Press', 'https://ca.news.yahoo.com/ganders-legendary-911-efforts-still-remembered-133457406.html'], ['Interview with Claude Elliott', 'https://petergreenberg.com/2011/09/15/claude-elliot-ganders-mayor-remembers-911-and-his-towns-generosity-and-heroism/']] },
+  { claim: 'One attack on all, once',
+    note: 'NATO invoked Article 5 after 11 September 2001, for the first and so far only time.',
+    from: [['NATO', 'https://www.nato.int/fr/what-we-do/introduction-to-nato/collective-defence-and-article-5?selectedLocale=en']] },
+  { claim: 'One hundred and fifty-eight',
+    note: 'Canadian Armed Forces members who died during the whole mission in Afghanistan. Seven Canadian civilians died as well.',
+    from: [['Veterans Affairs Canada', 'https://www.canada.ca/en/veterans-affairs-canada/news/2026/07/ministers-of-veterans-affairs-and-national-defence-mark-15-years-since-the-end-of-canadas-combat-mission-in-afghanistan.html']] },
+  { claim: 'Our own tariffs',
+    note: 'Counter-tariffs on $27.6 billion of US goods, in effect from 8 September 2026.',
+    from: [['Department of Finance Canada', 'https://www.canada.ca/en/department-finance/news/2026/08/list-of-products-from-the-united-states-subject-to-counter-tariffs-effective-september-8-2026.html']] },
+  { claim: 'More than ten years at NATO',
+    note: 'Allies set the 2% spending target in 2014. Canada reached it in the 2025–26 fiscal year.',
+    from: [['National Defence', 'https://www.canada.ca/en/department-national-defence/news/2026/03/canada-achieves-the-2-of-gross-domestic-product-defence-spending-benchmark.html'], ['BNN Bloomberg', 'https://www.bnnbloomberg.ca/business/politics/2026/03/26/canada-officially-hits-nato-2-gdp-target/']] },
+  { claim: 'Lake Ontario',
+    note: 'Executive order signed 27 August 2026, two days after the headline. It applies to US federal use. Rochester and Monroe County, New York, are suing over it.',
+    from: [['White House', 'https://www.whitehouse.gov/presidential-actions/2026/08/honoring-the-american-history-of-the-great-lakes-and-renaming-lake-ontario-as-lake-america/'], ['PBS News', 'https://www.pbs.org/newshour/politics/upstate-new-york-governments-sue-trump-over-renaming-lake-ontario']] },
+  { claim: 'New York’s state tree',
+    note: 'The sugar maple. It is also the state tree of Vermont, West Virginia and Wisconsin.',
+    from: [['State Symbols USA', 'https://statesymbolsusa.org/node/261']] },
+  { claim: 'Rock maple, harder than white oak',
+    note: 'Rock maple is a common name for Acer saccharum. Average side hardness, dry: sugar maple 1,450 pounds-force, white oak 1,360.',
+    from: [['US Forest Products Laboratory', 'https://www.fpl.fs.usda.gov/documnts/TechSheets/HardwoodNA/htmlDocs/acerspmet.html'], ['Wood Handbook, Table 5-3b (course copy)', 'https://www.cedengineering.com/userfiles/S04-019%20-%20Wood%20as%20An%20Engineering%20Material%20-%20Mechanical%20Properties%20of%20Wood%20-%20US.pdf']] },
+  { claim: 'Twenty-nine of thirty',
+    note: 'NBA home courts made of maple, as reported in November 2022. Boston plays on red oak.',
+    from: [['Forbes', 'https://www.forbes.com/sites/timnewcomb/2022/11/10/as-nba-unveils-city-edition-floor-designs-explore-the-making-of-nba-courts/']] },
+  { claim: 'Pax and pact',
+    note: 'Both go back to one Indo-European root, given as “to fasten” by Etymonline and “to repair, strengthen” by the University of Texas.',
+    from: [['Etymonline', 'https://www.etymonline.com/word/pact'], ['UT Austin', 'https://lrc.la.utexas.edu/lex/master/1446']] },
+  { claim: 'Freeze, then thaw',
+    note: 'Sap flow in sugar maple requires periods of freezing and thawing.',
+    from: [['University of Vermont', 'https://uvm.edu/d10-files/documents/2024-10/temperaturesinsugarbush2006.pdf']] },
+];
+---
+<Read
+  slug="an-honourable-house"
+  description={"The White House said it was ending Canada’s free ride. A three-minute speech that takes it at its word and reads the list aloud, with a source for every claim."}
+  standfirst={"Three minutes on a headline, a phone call and the wood behind the leaf."}
+>
+      <p class="lead">Neighbours, I haven’t come to argue with the White House. I’ve come to take it at its word.</p>
+
+      <p>In August of 2026 it put out a statement under the headline “President Trump Is Finally Ending Canada’s Free Ride.” It said Canada had been ripping off the United States for decades.</p>
+      <p>That’s a serious thing to say about a neighbour, so I’m sure somebody checked. The White House is an honourable house.</p>
+      <p>Let’s go through the decades.</p>
+      <p>In 1979, militants stormed the American embassy in Tehran. Six Americans got out. After days of moving from house to house, one of them phoned a Canadian named John Sheardown. He said, “What took you so long?”</p>
+      <p>Canadians hid them for seventy-nine days. Then, with the CIA, we got them out on Canadian passports. Congress gave our ambassador a gold medal. The inscription ends, “Thank you, Canada.” A Marine read it aloud in the Rose Garden, at the White House.</p>
+      <p>And the White House is an honourable house.</p>
+      <p>On September 11th, 2001, America closed its sky, and thirty-three thousand people landed in Canada instead. Thirty-eight planes went to Gander, a town of ten thousand, where the school bus drivers were on strike. They left the picket line and drove those passengers for five days, for nothing.</p>
+      <p><strong>So I’ll give the White House that one. There was a free ride. We were driving.</strong></p>
+      <p>Only once in its history has NATO declared that an attack on one was an attack on all. The one was America. One hundred and fifty-eight of our soldiers died on the Afghanistan mission that followed.</p>
+      <p>The headline says “free ride.” And the White House is an honourable house.</p>
+      <p>Now, the page under that headline is about cars, dairy and wine. Those are real arguments, and they belong at a table. We have tariffs of our own, and it took us more than ten years to reach our share at NATO. But the headline wasn’t about dairy. It was about us.</p>
+      <p>Two days after that headline, the President ordered Lake Ontario renamed Lake America. The lake hasn’t noticed.</p>
+      <p>Across that lake is New York, where the state tree is the sugar maple. Carpenters call it rock maple. It’s harder than white oak, and twenty-nine of the thirty NBA teams play on it. Don’t mistake the sap for the wood.</p>
+      <p>Peace comes from the Latin word pax. It shares a root with pact, and the root meant to fasten. So peace is carpentry, and neither board holds alone.</p>
+      <p>I’ve called the White House honourable three times, so I should say what we mean by the word. It takes strength to open your door. It took courage to keep it open in Tehran. And honour means you never send a bill.</p>
+      <p>I only read the list out because of the headline.</p>
+      <p>The sap runs after a freeze and then a thaw. We’ve had the freeze. So when you’re ready, pick up the phone. You already know what we’ll say.</p>
+      <blockquote>What took you so long?</blockquote>
+
+      <h2>The receipts</h2>
+      <p>Each claim in the speech, in the order you hear it, with where it came from. Checked in December 2026.</p>
+      <dl>
+        {RECEIPTS.map((r) => (
+          <Fragment>
+            <dt>{r.claim}</dt>
+            <dd>{r.note} {r.from.map(([name, url], i) => <Fragment>{i > 0 && ' · '}<a href={url}>{name}</a></Fragment>)}</dd>
+          </Fragment>
+        ))}
+      </dl>
+
+      <Share
+        slot="after"
+        quote={"Thirty-eight planes went to Gander, a town of ten thousand. So I’ll give the White House that one. There was a free ride. We were driving."}
+      />
+</Read>

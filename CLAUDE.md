@@ -1022,7 +1022,7 @@ break-even is under one extra page on bytes alone, before counting the 730 ms
 that only the first load ever pays. **Re-measure before changing this back**, and
 re-check the premise as well as the numbers — that is what was wrong last time.
 
-## The site — 32 indexable pages, all shipped
+## The site — 33 indexable pages, all shipped
 ```
 I   · TEMPER    /         Character. Water, Gander, Kandahar.   live gauges
 II  · THE HAND  /hand     What Canada holds.                    live figures
@@ -1039,7 +1039,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
 /sources     The receipts                every figure, source, period, endpoint
 /fr          La trempe du Nord           BROUILLON, noindex, Act I only
 /offline     Service-worker fallback     noindex, OUT of the sitemap
-/read + 15 long-form pieces  5 migrated from the old site (9,162 words)
+/read + 16 long-form pieces  5 migrated from the old site (9,162 words)
                              + The Red Is the Work, written here (1,154)
                              + The Warning Label, Paper No. 01 (3,876)
                              + The Waiting Discount, Paper No. 02 (4,966)
@@ -1050,6 +1050,7 @@ V   · THE BUILD /build    Refine · Compute · Corridor + C-5.     from teamcan
                              + The Last Switch, Paper No. 07 (5,196)
                              + The Model Comes Home, Paper No. 08 (4,316)
                              + The House in 2026, Counted (1,594), from /record
+                             + An Honourable House, a speech (942)
 /about  /join  /privacy  /terms  /404  /support is HIDDEN (noindex, unlinked)
 /feed.xml    RSS for every read
 robots.txt · llms.txt · humans.txt · site.webmanifest · sw.js · security.txt
@@ -1279,6 +1280,17 @@ than the ones committed, which re-hashes every card byte-for-byte with no
 visible change; only the two whose content moved (this paper's, and `/read`
 whose word total it changed) were kept, the rest restored. Do the same: a
 hash should move when the image does, not when the renderer does.
+
+**`/read/an-honourable-house` is a speech** (28 December 2026), and it is
+**not a paper**, so it takes no number. It answers one White House headline
+("President Trump Is Finally Ending Canada's Free Ride", 25 August 2026) in
+Mark Antony's shape, and it stays inside the guardrail by what it does: it
+speaks to a headline and never to a people, it concedes the fair complaints
+first, and it ends on an open door. The owner approved the wording as it
+stands. The refrain appears three times because the speech then says "three
+times"; do not add or cut one. Every claim is a row in the page's
+`RECEIPTS`, in the order a listener hears it, and the frontmatter names the
+four that can age.
 
 **`/read/the-warning-label` is Northern Temper Paper No. 01**, the owner's own
 paper (Jesse James, 6 October 2026), published here as the web edition of a

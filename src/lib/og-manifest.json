@@ -40,8 +40,8 @@
     "alt": "Northern Temper share card, black with the two-bear mark — The record · Alberta: “Alberta chose Canada”. Every division, as wide as its vote. 85 of 87, divisions to remain, 19 Oct 2026."
   },
   "/og/read.png": {
-    "src": "/og/read.413d8ea6.png",
-    "alt": "Northern Temper share card, black with the two-bear mark — The reads: “Read the homework”. Every claim, laid out in full, with sources. 44,249, words, sourced."
+    "src": "/og/read.582d5f4e.png",
+    "alt": "Northern Temper share card, black with the two-bear mark — The reads: “Read the homework”. Every claim, laid out in full, with sources. 45,191, words, sourced."
   },
   "/og/support.png": {
     "src": "/og/support.2c97e7d7.png",
@@ -50,6 +50,15 @@
   "/og/join.png": {
     "src": "/og/join.c30db6ef.png",
     "alt": "Northern Temper share card, black with the two-bear mark — The coalition: “Put your name behind one country”. No account. No fee. Free to leave whenever you like. ∅, nothing to sign."
+  },
+  "/og/an-honourable-house.png": {
+    "src": "/og/an-honourable-house.bd45c1eb.png",
+    "alt": "Northern Temper share card, black with the two-bear mark — A speech, with receipts: “An honourable house”. There was a free ride. We were driving. 38, planes to Gander, a town of ten thousand.",
+    "variants": {
+      "16x9": "/og/an-honourable-house-16x9.b537011f.png",
+      "4x3": "/og/an-honourable-house-4x3.50d52568.png",
+      "1x1": "/og/an-honourable-house-1x1.333a1b86.png"
+    }
   },
   "/og/the-house-in-2026.png": {
     "src": "/og/the-house-in-2026.6fbd78da.png",

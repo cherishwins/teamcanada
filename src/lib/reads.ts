@@ -62,6 +62,11 @@ export const paperImprint = (n: number) => `Northern Temper · Paper No. ${Strin
 
 export const READS: ReadMeta[] = [
   {
+    slug: 'an-honourable-house', title: 'An Honourable House', imprint: 'A speech, with receipts',
+    blurb: 'The White House said it was ending Canada’s free ride. A three-minute speech that takes it at its word and reads the list aloud, with a source for every claim.',
+    published: '2026-12-28', words: 942,
+  },
+  {
     slug: 'the-house-in-2026', title: 'The House in 2026, Counted', imprint: 'The record, counted',
     blurb: 'Every recorded division in the House of Commons this year, counted one way: who won, who voted with whom, and how rarely anyone broke ranks. No adjectives. Every number computed from the record.',
     published: '2026-12-22', words: 1594,
